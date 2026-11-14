@@ -8,6 +8,7 @@ var last_news := 0.0
 var est_speed := 90.0
 var est_velocity := Vector2.ZERO
 var believed := Vector2.ZERO
+var came_from := ""
 var overdue_at := INF
 @export var data_path: NodePath
 @onready var data = get_node(data_path) as Node
@@ -303,7 +304,7 @@ func onNodeVisited(node):
 	var redundant = false
 	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
 		for to in brain.prior[String(lastNodeVisited.name)]:
-			brain.observe(String(lastNodeVisited.name), to, 1.0 if to == String(node.name) else 0.0)
+			brain.observe(String(lastNodeVisited.name), to, 1.0 if to == String(node.name) else 0.0, came_from)
 		if memory_path != "":
 			FileAccess.open(memory_path, FileAccess.WRITE).store_string(JSON.stringify(brain.posterior))
 
@@ -315,6 +316,8 @@ func onNodeVisited(node):
 		est_speed = clamp(lerp(est_speed, hop.length() / (now - last_news), 0.5), 40.0, 160.0)
 		est_velocity = hop.normalized() * est_speed
 	last_news = now
+	if lastNodeVisited != null:
+		came_from = String(lastNodeVisited.name)
 	lastNodeVisited = node
 	if not halt:
 		totalPredictions += 1
@@ -329,7 +332,7 @@ func plan():
 	var from = String(lastNodeVisited.name)
 	nextNodePredicted = decidePath(lastNodeVisited)
 	var chain = brain.likely_chain(String(nextNodePredicted.name), from, DEPTH)
-	enemy.patrol_speed = lerp(enemy.PATROL_SPEED, enemy.SPRINT_SPEED, clamp(brain.mean(from, chain[0]), 0.0, 1.0))
+	enemy.patrol_speed = lerp(enemy.PATROL_SPEED, enemy.SPRINT_SPEED, clamp(brain.mean(from, chain[0], came_from), 0.0, 1.0))
 	var route = brain.intercept(brain.nearest(enemy.global_position), chain, believed, enemy.patrol_speed, est_speed)
 	enemy.path = route.map(func(n): return brain.pos[n])
 	overlay.guess = chain.map(func(n): return brain.pos[n])
@@ -361,7 +364,7 @@ func decidePath(node):
 	
 func posteriorWeightage(nodeList: Array, origin: Node) -> Array:
 	for i in range(len(nodeList)):
-		nodeList[i][1] = brain.sample(String(origin.name), String(nodeList[i][0].name))
+		nodeList[i][1] = brain.sample(String(origin.name), String(nodeList[i][0].name), came_from)
 		tempNodeList[i][1] = nodeList[i][1]
 	return normalizeProbabilities(nodeList)
 

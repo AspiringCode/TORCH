@@ -23,12 +23,24 @@ func set_graph(base: Dictionary, positions: Dictionary) -> void:
 			links.get_or_add(a, {})[b] = true
 			links.get_or_add(b, {})[a] = true
 
-func _params(from: String, to: String) -> Array:
+func _params(from: String, to: String, came_from := "", create := false) -> Array:
 	var row: Dictionary = posterior.get_or_add(from, {})
-	return row.get_or_add(to, [prior[from][to], KAPPA0, ALPHA0, BETA0])
+	var first: Array = row.get_or_add(to, [prior[from][to], KAPPA0, ALPHA0, BETA0])
+	if came_from == "":
+		return first
+	var key := came_from + ">" + from
+	if not posterior.get(key, {}).has(to):
+		if not create:
+			return first
+		posterior.get_or_add(key, {})[to] = [first[0], KAPPA0, ALPHA0, BETA0]
+	return posterior[key][to]
 
-func observe(from: String, to: String, x: float) -> void:
-	var p := _params(from, to)
+func observe(from: String, to: String, x: float, came_from := "") -> void:
+	_update(_params(from, to), x)
+	if came_from != "":
+		_update(_params(from, to, came_from, true), x)
+
+func _update(p: Array, x: float) -> void:
 	p[1] *= FORGET
 	p[2] = ALPHA0 + (p[2] - ALPHA0) * FORGET
 	p[3] = BETA0 + (p[3] - BETA0) * FORGET
@@ -38,11 +50,11 @@ func observe(from: String, to: String, x: float) -> void:
 	p[1] = k1
 	p[2] += 0.5
 
-func mean(from: String, to: String) -> float:
-	return _params(from, to)[0]
+func mean(from: String, to: String, came_from := "") -> float:
+	return _params(from, to, came_from)[0]
 
-func sample(from: String, to: String) -> float:
-	var p := _params(from, to)
+func sample(from: String, to: String, came_from := "") -> float:
+	var p := _params(from, to, came_from)
 	var precision: float = _gamma(p[2]) / p[3]
 	return rng.randfn(p[0], 1.0 / sqrt(p[1] * precision))
 
@@ -65,7 +77,7 @@ func likely_chain(first: String, came_from: String, depth: int) -> Array:
 		for to in prior.get(cur, {}):
 			if to == prev and prior[cur].size() > 1:
 				continue
-			if best == "" or mean(cur, to) > mean(cur, best):
+			if best == "" or mean(cur, to, prev) > mean(cur, best, prev):
 				best = to
 		if best == "":
 			break
