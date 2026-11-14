@@ -61,7 +61,6 @@ func _on_detection_area_body_entered(body):
 	if body.has_method("player"):
 		global.correctPredictions += 1
 		$PointLight2D.visible = true
-		$AnimatedSprite2D.visible = true
 	if is_alive:
 		player = body
 		player_chase = true
@@ -128,7 +127,6 @@ func _on_player_captive_body_entered(body: Node2D) -> void:
 
 func _on_player_captive_body_exited(body: Node2D) -> void:
 	$PointLight2D.visible = false
-	$AnimatedSprite2D.visible = false
 	if body.has_method("player"):
 		emit_signal("start_snail")
 		speed -= 3
