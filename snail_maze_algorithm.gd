@@ -15,6 +15,8 @@ var halt = false
 var nodeDictionary = {}
 const Brain = preload("res://bob_brain.gd")
 var brain = Brain.new()
+var memory_path = "user://bob_memory.json"
+var overlay = preload("res://bob_debug_overlay.gd").new()
 var by_name = {}
 var last_visit_time: Dictionary = {}
 var totalPredictions = 0
@@ -27,6 +29,11 @@ func _ready() -> void:
 	enemy.connect("stop_snail", Callable(self, "in_snail_captive_zone"))
 	enemy.connect("start_snail", Callable(self, "left_snail_captive_zone"))
 	call_deferred("_on_data_ready")
+	var layer = CanvasLayer.new()
+	layer.follow_viewport_enabled = true
+	overlay.bob = enemy
+	layer.add_child(overlay)
+	add_child(layer)
 
 signal prediction(node, tempNodeList)
 const PENALTY = 0.07
@@ -268,6 +275,10 @@ func _on_data_ready():
 		for e in nodeDictionary[n]:
 			base[String(n.name)][String(e[0].name)] = e[1]
 	brain.set_graph(base, positions)
+	if FileAccess.file_exists(memory_path):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
+		if saved is Dictionary:
+			brain.posterior = saved
 	export_full_graph()
 	for i in range(global.landmark_list.size()):
 		var cb = Callable(self, "onNodeVisited")
@@ -282,6 +293,8 @@ func onNodeVisited(node):
 	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
 		for to in brain.prior[String(lastNodeVisited.name)]:
 			brain.observe(String(lastNodeVisited.name), to, 1.0 if to == String(node.name) else 0.0)
+		if memory_path != "":
+			FileAccess.open(memory_path, FileAccess.WRITE).store_string(JSON.stringify(brain.posterior))
 
 	var prev_feats = _features_for_origin(lastNodeVisited)
 	emit_signal("prediction", lastNodeVisited, node, prev_feats, halt)
@@ -295,6 +308,7 @@ func onNodeVisited(node):
 		var chain = brain.likely_chain(String(nextNodePredicted.name), String(node.name), DEPTH)
 		var route = brain.intercept(brain.nearest(enemy.global_position), chain, player.global_position, enemy.PATROL_SPEED, player.speed)
 		enemy.path = route.map(func(n): return brain.pos[n])
+		overlay.guess = chain.map(func(n): return brain.pos[n])
 		print(node.name, "->", chain, " Bob via ", route)
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 	
