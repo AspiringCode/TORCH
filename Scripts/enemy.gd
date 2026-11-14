@@ -18,6 +18,9 @@ var is_alive = true
 var visibility = false 
 var path: Array = []
 const PATROL_SPEED = 110.0
+const SPRINT_SPEED = 150.0
+const CHASE_SPEED = 120.0
+var patrol_speed = PATROL_SPEED
 
 signal stop_snail
 signal start_snail
@@ -30,7 +33,8 @@ func _physics_process(delta):
 	if is_alive:
 		if player_chase:
 			# Move the enemy towards the player's position
-			position += (player.position - position) / speed
+			var gap = position.distance_to(player.position)
+			position = position.move_toward(player.position, max(gap / speed, CHASE_SPEED * delta))
 			$AnimatedSprite2D.play("walk")  # Play walking animation
 			
 			# Flip the sprite based on the direction of movement
@@ -40,7 +44,7 @@ func _physics_process(delta):
 				$AnimatedSprite2D.flip_h = false
 		elif not path.is_empty():
 			$AnimatedSprite2D.flip_h = path[0].x < global_position.x
-			global_position = global_position.move_toward(path[0], PATROL_SPEED * delta)
+			global_position = global_position.move_toward(path[0], patrol_speed * delta)
 			if global_position.is_equal_approx(path[0]):
 				path.pop_front()
 			$AnimatedSprite2D.play("walk")
@@ -65,6 +69,8 @@ func _on_detection_area_body_entered(body):
 
 # Called when a body exits the detection area, stops chasing the player
 func _on_detection_area_body_exited(body):
+	if is_alive and body.has_method("player"):
+		path.push_front(body.global_position)
 	if is_alive:
 		player = null
 		player_chase = false

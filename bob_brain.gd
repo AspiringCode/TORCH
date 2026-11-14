@@ -3,6 +3,7 @@ extends RefCounted
 const KAPPA0 := 1.0
 const ALPHA0 := 1.0
 const BETA0 := 0.05
+const FORGET := 0.9
 
 var prior := {}
 var posterior := {}
@@ -28,6 +29,9 @@ func _params(from: String, to: String) -> Array:
 
 func observe(from: String, to: String, x: float) -> void:
 	var p := _params(from, to)
+	p[1] *= FORGET
+	p[2] = ALPHA0 + (p[2] - ALPHA0) * FORGET
+	p[3] = BETA0 + (p[3] - BETA0) * FORGET
 	var k1: float = p[1] + 1.0
 	p[3] += p[1] * (x - p[0]) ** 2 / (2.0 * k1)
 	p[0] = (p[1] * p[0] + x) / k1

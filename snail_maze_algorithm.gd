@@ -321,7 +321,8 @@ func plan():
 	var from = String(lastNodeVisited.name)
 	nextNodePredicted = decidePath(lastNodeVisited)
 	var chain = brain.likely_chain(String(nextNodePredicted.name), from, DEPTH)
-	var route = brain.intercept(brain.nearest(enemy.global_position), chain, believed, enemy.PATROL_SPEED, est_speed)
+	enemy.patrol_speed = lerp(enemy.PATROL_SPEED, enemy.SPRINT_SPEED, clamp(brain.mean(from, chain[0]), 0.0, 1.0))
+	var route = brain.intercept(brain.nearest(enemy.global_position), chain, believed, enemy.patrol_speed, est_speed)
 	enemy.path = route.map(func(n): return brain.pos[n])
 	overlay.guess = chain.map(func(n): return brain.pos[n])
 	overdue_at = Time.get_ticks_msec() / 1000.0 + OVERDUE * brain.pos[from].distance_to(brain.pos[chain[0]]) / est_speed
