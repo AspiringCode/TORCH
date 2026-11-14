@@ -13,7 +13,9 @@ var nextNodePredicted= null
 var _accum_time: float = 0.0
 var halt = false
 var nodeDictionary = {}
-var transition_counts = {}
+const Brain = preload("res://bob_brain.gd")
+var brain = Brain.new()
+var by_name = {}
 var last_visit_time: Dictionary = {}
 var totalPredictions = 0
 var tempNodeList: Array = []
@@ -28,11 +30,11 @@ func _ready() -> void:
 
 signal prediction(node, tempNodeList)
 const PENALTY = 0.07
-const EXPLOIT = 0.03
+const PENALTY_FLOOR = 0.03
 const PREDICTIONS = 30
+const DEPTH = 3
 
 var penalty = PENALTY
-var exploit = EXPLOIT
 
 ####----------------------------JSON MASK EXTRACT--------------------------------------------------
 func node_to_id(n: Node, all_landmarks: Array, all_intersects: Array) -> int:
@@ -93,7 +95,7 @@ func _features_for_origin(origin: Node) -> Array:
 		amountOfTimesVisistedWeightage(
 		playerDistancerWeightage(
 		playerVectorWeightage(
-		transitionFrequencyWeightage(node_list, origin)))))  # <- uses origin
+		posteriorWeightage(node_list, origin)))))  # <- uses origin
 	var result = tempNodeList
 	tempNodeList = old_ref
 	return result
@@ -104,8 +106,7 @@ func _features_for_origin(origin: Node) -> Array:
 func penaltyExploitReversal():
 	var t = float(totalPredictions) / float(PREDICTIONS)
 	t = clamp(t, 0.0, 1.0)
-	penalty = lerp(PENALTY, EXPLOIT, t)
-	exploit = lerp(EXPLOIT, PENALTY, t)
+	penalty = lerp(PENALTY, PENALTY_FLOOR, t)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -257,6 +258,13 @@ func _on_data_ready():
 		[ global.intersection_list[9],  0.50 ]   # "DecisionPillar10"
 	]
 }
+	var base = {}
+	for n in nodeDictionary:
+		by_name[String(n.name)] = n
+		base[String(n.name)] = {}
+		for e in nodeDictionary[n]:
+			base[String(n.name)][String(e[0].name)] = e[1]
+	brain.set_graph(base)
 	export_full_graph()
 	for i in range(global.landmark_list.size()):
 		var cb = Callable(self, "onNodeVisited")
@@ -268,12 +276,10 @@ func _on_data_ready():
 
 func onNodeVisited(node):
 	var redundant = false
-	if lastNodeVisited != null:
-		#Populating transition_counts
-		var from_dict = transition_counts.get(lastNodeVisited, {}) #Return the lastNodeVisited data or return a {} otherwise
-		from_dict[node] = from_dict.get(node, 0) + 1 #Updating Transition Counts
-		transition_counts[lastNodeVisited] = from_dict #Actual population
-	
+	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
+		for to in brain.prior[String(lastNodeVisited.name)]:
+			brain.observe(String(lastNodeVisited.name), to, 1.0 if to == String(node.name) else 0.0)
+
 	var prev_feats = _features_for_origin(lastNodeVisited)
 	emit_signal("prediction", lastNodeVisited, node, prev_feats, halt)
 	tempNodeList.clear()
@@ -283,8 +289,9 @@ func onNodeVisited(node):
 		totalPredictions += 1
 		penaltyExploitReversal()
 		nextNodePredicted = decidePath(lastNodeVisited)
-		enemy.global_position = nextNodePredicted.global_position
-		print(lastNodeVisited.name, "->", nextNodePredicted.name)
+		var chain = brain.likely_chain(String(nextNodePredicted.name), String(node.name), DEPTH)
+		enemy.global_position = by_name[chain[-1]].global_position
+		print(node.name, "->", chain)
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 	
 
@@ -301,7 +308,7 @@ func decidePath(node):
 			amountOfTimesVisistedWeightage(
 			playerDistancerWeightage(
 			playerVectorWeightage(
-			transitionFrequencyWeightage(nodeList, node)))))
+			posteriorWeightage(nodeList, node)))))
 		
 		var best = 0
 		for i in range(1, nodeList.size()):
@@ -310,13 +317,9 @@ func decidePath(node):
 		return nodeList[best][0]
 	return "Incorrect Node Given"
 	
-## Basic Pattern Recognition
-func transitionFrequencyWeightage(nodeList: Array, origin: Node) -> Array:
-	var from_dict: Dictionary = transition_counts.get(origin, {})
+func posteriorWeightage(nodeList: Array, origin: Node) -> Array:
 	for i in range(len(nodeList)):
-		var target = nodeList[i][0]
-		var count  = from_dict.get(target, 0)
-		nodeList[i][1] += count * exploit
+		nodeList[i][1] = brain.sample(String(origin.name), String(nodeList[i][0].name))
 		tempNodeList[i][1] = nodeList[i][1]
 	return normalizeProbabilities(nodeList)
 
