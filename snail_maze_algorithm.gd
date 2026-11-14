@@ -20,6 +20,7 @@ const Brain = preload("res://bob_brain.gd")
 var brain = Brain.new()
 var memory_path = "user://bob_memory.json"
 var overlay = preload("res://bob_debug_overlay.gd").new()
+var hud = preload("res://bob_hud.gd").new()
 var by_name = {}
 var last_visit_time: Dictionary = {}
 var totalPredictions = 0
@@ -37,6 +38,10 @@ func _ready() -> void:
 	overlay.bob = enemy
 	layer.add_child(overlay)
 	add_child(layer)
+	hud.bob = enemy
+	hud.player = player
+	hud.music = get_node_or_null("../AudioStreamPlayer2D")
+	add_child(hud)
 
 signal prediction(node, tempNodeList)
 const PENALTY = 0.07
@@ -280,6 +285,7 @@ func _on_data_ready():
 		for e in nodeDictionary[n]:
 			base[String(n.name)][String(e[0].name)] = e[1]
 	brain.set_graph(base, positions)
+	hud.checkpoints = positions
 	if FileAccess.file_exists(memory_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
 		if saved is Dictionary:
@@ -317,6 +323,8 @@ func onNodeVisited(node):
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 
 func plan():
+	if not is_instance_valid(enemy):
+		return
 	tempNodeList.clear()
 	var from = String(lastNodeVisited.name)
 	nextNodePredicted = decidePath(lastNodeVisited)

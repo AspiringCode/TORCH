@@ -15,6 +15,8 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	if not is_instance_valid(bob):
+		return
 	if not bob.path.is_empty():
 		draw_polyline(PackedVector2Array([bob.global_position] + bob.path), Color.RED, 3.0)
 	if guess.size() > 1:
