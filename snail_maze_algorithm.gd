@@ -287,6 +287,7 @@ func _on_data_ready():
 			base[String(n.name)][String(e[0].name)] = e[1]
 	brain.set_graph(base, positions)
 	hud.checkpoints = positions
+	build_corridors()
 	if FileAccess.file_exists(memory_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
 		if saved is Dictionary:
@@ -299,6 +300,49 @@ func _on_data_ready():
 		var cb = Callable(self, "onNodeVisited")
 		global.intersection_list[i].connect("whichIntersection", cb)
 	
+
+const MAX_DETOUR = 3.0
+
+func build_corridors() -> void:
+	var tiles := get_node_or_null("../TileMap") as TileMap
+	if tiles == null:
+		return
+	var cells = tiles.get_used_cells_by_id(0, 13)
+	if cells.is_empty():
+		return
+	var box = Rect2i(cells[0], Vector2i.ONE)
+	for c in cells:
+		box = box.expand(c)
+	var grid = AStarGrid2D.new()
+	grid.region = Rect2i(box.position, box.size + Vector2i.ONE)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	grid.fill_solid_region(grid.region, true)
+	for c in cells:
+		grid.set_point_solid(c, false)
+	var cell_of = {}
+	for n in brain.pos:
+		var want = tiles.local_to_map(tiles.to_local(brain.pos[n]))
+		cell_of[n] = cells[0]
+		for c in cells:
+			if (c - want).length_squared() < (cell_of[n] - want).length_squared():
+				cell_of[n] = c
+	var traced = 0
+	var edges = 0
+	for a in brain.links:
+		for b in brain.links[a]:
+			if a < b:
+				edges += 1
+				var points = [brain.pos[a]]
+				var walked = 0.0
+				for c in grid.get_id_path(cell_of[a], cell_of[b]):
+					points.append(tiles.to_global(tiles.map_to_local(c)))
+					walked += points[-2].distance_to(points[-1])
+				points.append(brain.pos[b])
+				if points.size() > 2 and walked <= MAX_DETOUR * brain.pos[a].distance_to(brain.pos[b]):
+					brain.set_corridor(a, b, points)
+					traced += 1
+	print("INFO: corridors traced for ", traced, " of ", edges, " edges from ", cells.size(), " path tiles")
 
 func onNodeVisited(node):
 	var redundant = false
@@ -334,7 +378,7 @@ func plan():
 	var chain = brain.likely_chain(String(nextNodePredicted.name), from, DEPTH)
 	enemy.patrol_speed = lerp(enemy.PATROL_SPEED, enemy.SPRINT_SPEED, clamp(brain.mean(from, chain[0], came_from), 0.0, 1.0))
 	var route = brain.intercept(brain.nearest(enemy.global_position), chain, believed, enemy.patrol_speed, est_speed)
-	enemy.path = route.map(func(n): return brain.pos[n])
+	enemy.path = brain.waypoints(route)
 	overlay.guess = chain.map(func(n): return brain.pos[n])
 	overdue_at = Time.get_ticks_msec() / 1000.0 + OVERDUE * brain.pos[from].distance_to(brain.pos[chain[0]]) / est_speed
 	print(from, "->", chain, " Bob via ", route)

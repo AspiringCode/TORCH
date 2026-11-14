@@ -9,6 +9,8 @@ var prior := {}
 var posterior := {}
 var pos := {}
 var links := {}
+var corridor := {}
+var corridor_len := {}
 var rng := RandomNumberGenerator.new()
 
 func _init() -> void:
@@ -22,6 +24,30 @@ func set_graph(base: Dictionary, positions: Dictionary) -> void:
 		for b in base[a]:
 			links.get_or_add(a, {})[b] = true
 			links.get_or_add(b, {})[a] = true
+
+func set_corridor(a: String, b: String, points: Array) -> void:
+	var back := points.duplicate()
+	back.reverse()
+	corridor[a + ">" + b] = points
+	corridor[b + ">" + a] = back
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += points[i - 1].distance_to(points[i])
+	total = max(total, pos[a].distance_to(pos[b]))
+	corridor_len[a + ">" + b] = total
+	corridor_len[b + ">" + a] = total
+
+func cost(a: String, b: String) -> float:
+	return corridor_len.get(a + ">" + b, pos[a].distance_to(pos[b]))
+
+func waypoints(path: Array) -> Array:
+	var out := []
+	for i in path.size():
+		if i == 0 or not corridor.has(path[i - 1] + ">" + path[i]):
+			out.append(pos[path[i]])
+		else:
+			out.append_array(corridor[path[i - 1] + ">" + path[i]].slice(1))
+	return out
 
 func _params(from: String, to: String, came_from := "", create := false) -> Array:
 	var row: Dictionary = posterior.get_or_add(from, {})
@@ -103,9 +129,9 @@ func find_path(start: String, goal: String) -> Array:
 		var n: String = top[s][0]
 		open[s].erase(n)
 		for m in links.get(n, {}):
-			var cost: float = g[s][n] + pos[n].distance_to(pos[m])
-			if cost < g[s].get(m, INF):
-				g[s][m] = cost
+			var reach: float = g[s][n] + cost(n, m)
+			if reach < g[s].get(m, INF):
+				g[s][m] = reach
 				parent[s][m] = n
 				open[s][m] = true
 			if g[1 - s].has(m) and g[s][m] + g[1 - s][m] < best:
@@ -135,16 +161,16 @@ func _cheapest(open: Dictionary, g: Dictionary, target: String) -> Array:
 func path_length(path: Array) -> float:
 	var total := 0.0
 	for i in range(1, path.size()):
-		total += pos[path[i - 1]].distance_to(pos[path[i]])
+		total += cost(path[i - 1], path[i])
 	return total
 
 func intercept(bob_at: String, chain: Array, player_pos: Vector2, bob_speed: float, player_speed: float) -> Array:
 	var path := []
 	var player_dist := 0.0
-	var at := player_pos
+	var prev := ""
 	for n in chain:
-		player_dist += at.distance_to(pos[n])
-		at = pos[n]
+		player_dist += player_pos.distance_to(pos[n]) if prev == "" else cost(prev, n)
+		prev = n
 		path = find_path(bob_at, n)
 		if path_length(path) / bob_speed <= player_dist / player_speed:
 			break
