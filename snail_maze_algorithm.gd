@@ -4,8 +4,11 @@ extends Node
 @onready var enemy = get_node(enemy_path) as CharacterBody2D
 @export var player_path: NodePath
 @onready var player = get_node(player_path) as CharacterBody2D
-@onready var player_vector = player.move_vector * player.speed
-@onready var player_pos = player.global_position
+var last_news := 0.0
+var est_speed := 90.0
+var est_velocity := Vector2.ZERO
+var believed := Vector2.ZERO
+var overdue_at := INF
 @export var data_path: NodePath
 @onready var data = get_node(data_path) as Node
 var lastNodeVisited: Node =  null
@@ -118,6 +121,8 @@ func penaltyExploitReversal():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	global.totalPredictions = totalPredictions
+	if not halt and lastNodeVisited != null and Time.get_ticks_msec() / 1000.0 > overdue_at:
+		plan()
 
 func in_snail_captive_zone():
 	print("stop_snail")
@@ -298,19 +303,29 @@ func onNodeVisited(node):
 
 	var prev_feats = _features_for_origin(lastNodeVisited)
 	emit_signal("prediction", lastNodeVisited, node, prev_feats, halt)
-	tempNodeList.clear()
+	var now = Time.get_ticks_msec() / 1000.0
+	if lastNodeVisited != null and now > last_news:
+		var hop = node.global_position - lastNodeVisited.global_position
+		est_speed = clamp(lerp(est_speed, hop.length() / (now - last_news), 0.5), 40.0, 160.0)
+		est_velocity = hop.normalized() * est_speed
+	last_news = now
 	lastNodeVisited = node
 	if not halt:
-#		last_visit_time[node] = OS.get_ticks_msec()
 		totalPredictions += 1
 		penaltyExploitReversal()
-		nextNodePredicted = decidePath(lastNodeVisited)
-		var chain = brain.likely_chain(String(nextNodePredicted.name), String(node.name), DEPTH)
-		var route = brain.intercept(brain.nearest(enemy.global_position), chain, player.global_position, enemy.PATROL_SPEED, player.speed)
-		enemy.path = route.map(func(n): return brain.pos[n])
-		overlay.guess = chain.map(func(n): return brain.pos[n])
-		print(node.name, "->", chain, " Bob via ", route)
+		plan()
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
+
+func plan():
+	tempNodeList.clear()
+	var from = String(lastNodeVisited.name)
+	nextNodePredicted = decidePath(lastNodeVisited)
+	var chain = brain.likely_chain(String(nextNodePredicted.name), from, DEPTH)
+	var route = brain.intercept(brain.nearest(enemy.global_position), chain, believed, enemy.PATROL_SPEED, est_speed)
+	enemy.path = route.map(func(n): return brain.pos[n])
+	overlay.guess = chain.map(func(n): return brain.pos[n])
+	overdue_at = Time.get_ticks_msec() / 1000.0 + OVERDUE * brain.pos[from].distance_to(brain.pos[chain[0]]) / est_speed
+	print(from, "->", chain, " Bob via ", route)
 	
 
 func decidePath(node):
@@ -361,15 +376,10 @@ func amountOfTimesVisistedWeightage(nodeList: Array):
 
 
 func playerDistancerWeightage(nodeList: Array, data = false) -> Array:
-	player_pos = player.global_position
-	var distance = sqrt((nodeList[0][0].global_position.x - player_pos.x)**2 + (nodeList[0][0].global_position.y - player_pos.y)**2)
 	var index = 0
-	tempNodeList[0][3] = 1.0/(1.0+distance)
-	for i in range(1, nodeList.size()):
-		var distance2 = sqrt((nodeList[i][0].global_position.x - player_pos.x)**2 + (nodeList[i][0].global_position.y - player_pos.y)**2)
-		tempNodeList[i][3] = 1.0/(1.0+distance2)
-		if (distance2 < distance):
-			distance = distance2
+	for i in range(nodeList.size()):
+		tempNodeList[i][3] = 1.0 / (1.0 + nodeList[i][0].global_position.distance_to(believed))
+		if tempNodeList[i][3] > tempNodeList[index][3]:
 			index = i
 	nodeList[index][1] += 0.25
 	return normalizeProbabilities(nodeList)
@@ -377,14 +387,20 @@ func playerDistancerWeightage(nodeList: Array, data = false) -> Array:
 
 const LOOKAHEAD = 1.0
 const AIM_NOISE = 12.0
+const NOISE_GROWTH = 25.0
+const MAX_DRIFT = 4.0
+const OVERDUE = 1.5
 
 func predictedPlayerPos() -> Vector2:
-	var noise = Vector2(randfn(0.0, AIM_NOISE), randfn(0.0, AIM_NOISE))
-	return player.global_position + player.move_vector * player.speed * LOOKAHEAD + noise
+	var stale = Time.get_ticks_msec() / 1000.0 - last_news
+	var sigma = AIM_NOISE + NOISE_GROWTH * stale
+	var drift = est_velocity * (min(stale, MAX_DRIFT) + LOOKAHEAD)
+	return lastNodeVisited.global_position + drift + Vector2(randfn(0.0, sigma), randfn(0.0, sigma))
 
 func playerVectorWeightage(nodeList: Array) -> Array:
 	var bob = enemy.global_position
-	var to_player = (predictedPlayerPos() - bob).normalized()
+	believed = predictedPlayerPos()
+	var to_player = (believed - bob).normalized()
 	var index = 0
 	for i in range(nodeList.size()):
 		tempNodeList[i][2] = (nodeList[i][0].global_position - bob).normalized().dot(to_player)
