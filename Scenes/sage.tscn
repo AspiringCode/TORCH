@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://dblh2f8eu6vm"]
+
+[ext_resource type="Texture2D" uid="uid://beonai63x1x82" path="res://Small Pixel Style/Sprites/dungeonSprites_ v1.5/warlock_.png" id="1_nu5ng"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t1mi4"]
+atlas = ExtResource("1_nu5ng")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8fbad"]
+atlas = ExtResource("1_nu5ng")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xurqf"]
+atlas = ExtResource("1_nu5ng")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t3vl7"]
+atlas = ExtResource("1_nu5ng")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_5tb3d"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t1mi4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8fbad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xurqf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t3vl7")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="sage" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_5tb3d")
+animation = &"idle"

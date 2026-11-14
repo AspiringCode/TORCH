@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3 uid="uid://c6217ryhuiof8"]
+
+[ext_resource type="Script" path="res://landmark_1.gd" id="1_e37il"]
+[ext_resource type="Texture2D" uid="uid://ca6mfkt20g1nh" path="res://Art/objects/Goddess Statue.png" id="2_cp1ck"]
+[ext_resource type="Texture2D" uid="uid://dos8nj68g4efw" path="res://Art/characters/Playerlight.png" id="3_s0loj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_40cos"]
+radius = 73.0616
+
+[node name="Landmark(Small)" type="Area2D"]
+script = ExtResource("1_e37il")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.395833, 0.395833)
+texture = ExtResource("2_cp1ck")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(1, -1.42109e-14)
+scale = Vector2(2.2403, 2.2403)
+energy = 1.15
+blend_mode = 2
+shadow_enabled = true
+texture = ExtResource("3_s0loj")
+texture_scale = 2.19
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_40cos")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

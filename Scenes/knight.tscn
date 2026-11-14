@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://uwtg3qsqmln8"]
+
+[ext_resource type="Texture2D" uid="uid://diupldls2ypuh" path="res://Small Pixel Style/Sprites/dungeonSprites_ v1.5/knight_.png" id="1_0hghw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c1m88"]
+atlas = ExtResource("1_0hghw")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qnrmu"]
+atlas = ExtResource("1_0hghw")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f370j"]
+atlas = ExtResource("1_0hghw")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fdeky"]
+atlas = ExtResource("1_0hghw")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4earc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c1m88")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qnrmu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f370j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fdeky")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="knight" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_4earc")
+animation = &"idle"

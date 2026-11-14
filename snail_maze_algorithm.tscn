@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://n5y7ikr53n7d"]
+
+[ext_resource type="Script" path="res://snail_maze_algorithm.gd" id="1_wvrtv"]
+
+[node name="SnailMazeAlgorithm" type="Node"]
+script = ExtResource("1_wvrtv")

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://xchcepcjkob0"
+path="res://.godot/imported/8-bit RPG Music ｜ Prologue.wav-0b3d5c6081a45112eed5a04265dc5511.sample"
+
+[deps]
+
+source_file="res://audio/8-bit RPG Music ｜ Prologue.wav"
+dest_files=["res://.godot/imported/8-bit RPG Music ｜ Prologue.wav-0b3d5c6081a45112eed5a04265dc5511.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=2
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

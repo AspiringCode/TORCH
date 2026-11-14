@@ -1,0 +1,34 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://hmnm3le1q8nj"
+path="res://.godot/imported/pickaxe_ [iron].png-5a803aca67889c2da306f48a26ffd055.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://Small Pixel Style/Sprites/caveSprites_/pickaxe_ [iron].png"
+dest_files=["res://.godot/imported/pickaxe_ [iron].png-5a803aca67889c2da306f48a26ffd055.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=false
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

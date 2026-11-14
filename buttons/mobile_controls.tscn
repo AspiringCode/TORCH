@@ -1,0 +1,308 @@
+[gd_scene load_steps=15 format=3 uid="uid://bd4ou07lrs03c"]
+
+[ext_resource type="Script" path="res://buttons/mobile_controls.gd" id="1_n17pr"]
+[ext_resource type="Texture2D" uid="uid://uapy0efgfbvs" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-dark/transparentDark27.png" id="1_v200m"]
+[ext_resource type="FontFile" uid="uid://c85h1bmj4vos3" path="res://Small Pixel Style/Tutorial/superstarorig_memesbruh03.ttf" id="2_188vw"]
+[ext_resource type="Texture2D" uid="uid://ysmopcsgjhix" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-dark/transparentDark43.png" id="3_3f6es"]
+[ext_resource type="Texture2D" uid="uid://dk2w5oyg0gdms" path="res://buttons/kenney_onscreen-controls/Sprites/line-light/lineLight43.png" id="3_a4yk5"]
+[ext_resource type="Texture2D" uid="uid://c1qjye3n40s4m" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-dark/shadedDark47.png" id="4_g4x6j"]
+[ext_resource type="Texture2D" uid="uid://drx2qp50ukqik" path="res://buttons/kenney_onscreen-controls/Sprites/line-light/lineLight27.png" id="10_nipa4"]
+[ext_resource type="Texture2D" uid="uid://bu8ist0nvswms" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-dark/transparentDark29.png" id="10_tvvu0"]
+[ext_resource type="Texture2D" uid="uid://bfbcj26gwq5yf" path="res://Menu Stuff/Play button.png" id="12_0b67q"]
+[ext_resource type="Texture2D" uid="uid://bvfr3yrxuy0q7" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-dark/shadedDark12.png" id="12_eorw8"]
+[ext_resource type="Texture2D" uid="uid://vsdurw0f0cyd" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-light/shadedLight47.png" id="12_taic0"]
+[ext_resource type="Texture2D" uid="uid://gbc2j1y5603o" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-dark/shadedDark13.png" id="13_jb5fr"]
+[ext_resource type="Texture2D" uid="uid://cruu2k20d0m6g" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-light/transparentLight29.png" id="15_7wbbp"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_7tepl"]
+color = Color(0.498039, 0, 0.0745098, 1)
+thickness = 10
+
+[node name="MobileControls" type="CanvasLayer"]
+script = ExtResource("1_n17pr")
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="quit" type="TextureButton" parent="Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.932
+anchor_top = 0.031
+anchor_right = 0.973
+anchor_bottom = 0.105
+offset_left = -0.440063
+offset_top = -0.480003
+offset_right = 0.839844
+offset_bottom = -0.400002
+texture_normal = ExtResource("4_g4x6j")
+
+[node name="Quit" type="Label" parent="Control/quit"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -3.35
+anchor_top = 0.262
+anchor_right = -0.156
+anchor_bottom = 0.705
+offset_top = 0.0399971
+offset_right = -154.52
+offset_bottom = -21.4
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+text = "Button to quit"
+
+[node name="attackControl" type="Control" parent="Control"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="interactControl" type="Control" parent="Control"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="interact" type="TouchScreenButton" parent="Control/interactControl"]
+position = Vector2(-211, -544)
+scale = Vector2(1.7375, 1.7375)
+texture_normal = ExtResource("1_v200m")
+texture_pressed = ExtResource("10_nipa4")
+action = "interact"
+
+[node name="Interact" type="Label" parent="Control/interactControl"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.021
+anchor_top = -0.354
+anchor_right = 1.121
+anchor_bottom = -0.108
+offset_left = -221.0
+offset_top = -594.0
+offset_right = -160.0
+offset_bottom = -580.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+text = "Interact"
+
+[node name="sprintControl" type="Control" parent="Control"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Sprint" type="Label" parent="Control/sprintControl"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.235
+anchor_top = -0.235
+anchor_right = 0.871
+anchor_bottom = -0.041
+offset_left = -314.4
+offset_top = -392.6
+offset_right = -293.84
+offset_bottom = -386.36
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+text = "Sprint"
+
+[node name="sprint" type="TouchScreenButton" parent="Control/sprintControl"]
+position = Vector2(-403, -355)
+scale = Vector2(4.2375, 4.2375)
+texture_normal = ExtResource("3_3f6es")
+texture_pressed = ExtResource("3_a4yk5")
+
+[node name="menu_toggle_on" type="TextureButton" parent="Control"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 80.0
+offset_bottom = 78.0
+texture_normal = ExtResource("10_tvvu0")
+texture_pressed = ExtResource("15_7wbbp")
+stretch_mode = 0
+
+[node name="Menu" type="Label" parent="Control/menu_toggle_on"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.152
+anchor_top = 0.101
+anchor_right = 10.439
+anchor_bottom = 0.838
+offset_left = -0.00800323
+offset_top = 0.0209999
+offset_right = -443.681
+offset_bottom = -35.202
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+text = "Menu <- CLICK gear To see more controls"
+
+[node name="menu" type="TextureRect" parent="Control"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -410.0
+offset_top = -315.0
+offset_right = 377.0
+offset_bottom = 298.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("12_eorw8")
+expand_mode = 1
+
+[node name="relocate" type="TextureButton" parent="Control/menu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -425.5
+offset_top = -407.5
+offset_right = 395.5
+offset_bottom = 449.5
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("12_0b67q")
+stretch_mode = 0
+
+[node name="Relocate" type="Label" parent="Control/menu/relocate"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.337
+anchor_top = 0.358
+anchor_right = 0.741
+anchor_bottom = 0.451
+offset_left = -0.893005
+offset_top = -2.08002
+offset_right = -193.649
+offset_bottom = -44.76
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+theme_override_font_sizes/font_size = 32
+text = "RELOCATE"
+
+[node name="sound" type="HSlider" parent="Control/menu"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.112
+anchor_top = 0.785
+anchor_right = 0.893
+anchor_bottom = 0.886
+offset_left = -0.144005
+offset_top = -0.205017
+offset_right = 0.208923
+offset_bottom = -0.118042
+theme_override_icons/grabber = ExtResource("13_jb5fr")
+theme_override_icons/grabber_highlight = ExtResource("13_jb5fr")
+theme_override_icons/grabber_disabled = ExtResource("13_jb5fr")
+theme_override_icons/tick = ExtResource("13_jb5fr")
+theme_override_styles/slider = SubResource("StyleBoxLine_7tepl")
+max_value = 1.0
+step = 0.01
+
+[node name="Sound" type="Label" parent="Control/menu/sound"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.381
+anchor_top = -1.196
+anchor_right = 0.647
+anchor_bottom = -0.157
+offset_left = 4.685
+offset_top = 7.15201
+offset_right = -93.905
+offset_bottom = -28.032
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+theme_override_font_sizes/font_size = 26
+text = "Sound"
+
+[node name="menu_toggleOff" type="TextureButton" parent="Control/menu"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.873
+anchor_top = 0.021
+anchor_right = 0.975
+anchor_bottom = 0.152
+offset_left = -0.0510254
+offset_top = 0.126999
+offset_right = 2.67499
+offset_bottom = 2.824
+action_mode = 0
+button_mask = 7
+texture_normal = ExtResource("4_g4x6j")
+texture_pressed = ExtResource("12_taic0")
+texture_hover = ExtResource("12_taic0")
+stretch_mode = 4
+
+[node name="RelocateTut" type="Label" parent="Control/menu"]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 85.0
+offset_top = 101.0
+offset_right = -449.0
+offset_bottom = -489.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_188vw")
+text = "If stuck (in Forest) Click Relocate"
+
+[connection signal="pressed" from="Control/quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="Control/sprintControl/sprint" to="." method="_on_sprint_pressed"]
+[connection signal="released" from="Control/sprintControl/sprint" to="." method="_on_sprint_released"]
+[connection signal="pressed" from="Control/menu_toggle_on" to="." method="_on_menu_toggle_on_pressed"]
+[connection signal="pressed" from="Control/menu/relocate" to="." method="_on_relocate_pressed"]
+[connection signal="value_changed" from="Control/menu/sound" to="." method="_on_sound_value_changed"]
+[connection signal="pressed" from="Control/menu/menu_toggleOff" to="." method="_on_menu_toggle_off_pressed"]

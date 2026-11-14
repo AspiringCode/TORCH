@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://v0axcvj7wj3f"]
+
+[ext_resource type="Script" path="res://Scenes/actionable.gd" id="1_0ecqj"]
+[ext_resource type="Texture2D" uid="uid://dos8nj68g4efw" path="res://Art/characters/Playerlight.png" id="2_yqvaa"]
+
+[node name="Actionable" type="Area2D"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_0ecqj")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(2, -4)
+scale = Vector2(0.973633, 0.973633)
+energy = 1.15
+blend_mode = 2
+shadow_enabled = true
+texture = ExtResource("2_yqvaa")
+texture_scale = 2.19

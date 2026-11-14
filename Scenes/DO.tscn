@@ -1,0 +1,131 @@
+[gd_scene load_steps=11 format=3 uid="uid://crl711l21gm3"]
+
+[ext_resource type="Script" path="res://Scenes/DO10.gd" id="1_kqkko"]
+[ext_resource type="Texture2D" uid="uid://b1goad0k7seix" path="res://Small Pixel Style/Tutorial/background tuto.png" id="1_nu7gc"]
+[ext_resource type="Texture2D" uid="uid://ccsxfmx5ktwa3" path="res://Small Pixel Style/Sprites/playerSprites_ [version 1.0]/single sword.png" id="2_7juop"]
+[ext_resource type="FontFile" uid="uid://c85h1bmj4vos3" path="res://Small Pixel Style/Tutorial/superstarorig_memesbruh03.ttf" id="3_yu0is"]
+[ext_resource type="Script" path="res://DO.gd" id="4_mjvbf"]
+[ext_resource type="FontFile" uid="uid://dh5iav47qnel0" path="res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF" id="4_s7fhb"]
+[ext_resource type="Script" path="res://Scenes/DO2.gd" id="6_jbirq"]
+[ext_resource type="Script" path="res://Scenes/DO3.gd" id="7_02qlg"]
+[ext_resource type="Script" path="res://Scenes/DO4.gd" id="8_wblbh"]
+[ext_resource type="Texture2D" uid="uid://b8erbcfe3bequ" path="res://Small Pixel Style/Tutorial/Shift Key.png" id="9_1b8ef"]
+
+[node name="Node2D" type="Node2D"]
+script = ExtResource("1_kqkko")
+
+[node name="BackgroundTuto" type="Sprite2D" parent="."]
+position = Vector2(960, 541)
+texture = ExtResource("1_nu7gc")
+
+[node name="SingleSword" type="Sprite2D" parent="."]
+position = Vector2(2428, 1839)
+scale = Vector2(41.005, 41.005)
+texture = ExtResource("2_7juop")
+
+[node name="Label" type="Label" parent="."]
+offset_left = 927.0
+offset_top = 167.0
+offset_right = 1517.0
+offset_bottom = 275.0
+theme_override_fonts/font = ExtResource("3_yu0is")
+theme_override_font_sizes/font_size = 125
+text = "STATISTICS"
+
+[node name="Label2" type="Label" parent="."]
+offset_left = 859.0
+offset_top = 341.0
+offset_right = 1449.0
+offset_bottom = 449.0
+theme_override_fonts/font = ExtResource("3_yu0is")
+theme_override_font_sizes/font_size = 50
+text = "DAMAGE OUTPUT: "
+
+[node name="Label3" type="Label" parent="."]
+offset_left = 861.0
+offset_top = 487.0
+offset_right = 1451.0
+offset_bottom = 595.0
+theme_override_fonts/font = ExtResource("3_yu0is")
+theme_override_font_sizes/font_size = 50
+text = "HEALTH:"
+
+[node name="Label4" type="Label" parent="."]
+offset_left = 862.0
+offset_top = 639.0
+offset_right = 1452.0
+offset_bottom = 747.0
+theme_override_fonts/font = ExtResource("3_yu0is")
+theme_override_font_sizes/font_size = 50
+text = "ENEMIES KILLED:"
+
+[node name="Label5" type="Label" parent="."]
+offset_left = 865.0
+offset_top = 804.0
+offset_right = 1455.0
+offset_bottom = 912.0
+theme_override_fonts/font = ExtResource("3_yu0is")
+theme_override_font_sizes/font_size = 50
+text = "PLAYER LEVEL: "
+
+[node name="DO" type="Label" parent="."]
+offset_left = 1195.0
+offset_top = 342.0
+offset_right = 1359.0
+offset_bottom = 418.0
+theme_override_fonts/font = ExtResource("4_s7fhb")
+theme_override_font_sizes/font_size = 75
+script = ExtResource("4_mjvbf")
+
+[node name="DO2" type="Label" parent="."]
+offset_left = 1029.0
+offset_top = 489.0
+offset_right = 1193.0
+offset_bottom = 565.0
+theme_override_fonts/font = ExtResource("4_s7fhb")
+theme_override_font_sizes/font_size = 75
+script = ExtResource("6_jbirq")
+
+[node name="DO3" type="Label" parent="."]
+offset_left = 1227.0
+offset_top = 639.0
+offset_right = 1392.0
+offset_bottom = 715.0
+theme_override_fonts/font = ExtResource("4_s7fhb")
+theme_override_font_sizes/font_size = 75
+script = ExtResource("7_02qlg")
+
+[node name="DO4" type="Label" parent="."]
+offset_left = 1196.0
+offset_top = 810.0
+offset_right = 1361.0
+offset_bottom = 886.0
+theme_override_fonts/font = ExtResource("4_s7fhb")
+theme_override_font_sizes/font_size = 75
+script = ExtResource("8_wblbh")
+
+[node name="Button" type="Button" parent="."]
+offset_left = 1549.0
+offset_top = 681.0
+offset_right = 1737.0
+offset_bottom = 869.0
+
+[node name="ShiftKey" type="Sprite2D" parent="Button"]
+modulate = Color(0.913725, 0.0588235, 0.14902, 1)
+position = Vector2(99, 95.9999)
+rotation = 1.5708
+scale = Vector2(3.32122, 6.33317)
+texture = ExtResource("9_1b8ef")
+
+[node name="Label6" type="Label" parent="Button"]
+z_index = 7
+layout_mode = 0
+offset_left = 49.3386
+offset_top = 52.7209
+offset_right = 639.339
+offset_bottom = 160.721
+theme_override_fonts/font = ExtResource("3_yu0is")
+theme_override_font_sizes/font_size = 50
+text = "EXIT:"
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

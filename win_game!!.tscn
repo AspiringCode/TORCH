@@ -1,0 +1,127 @@
+[gd_scene load_steps=7 format=3 uid="uid://1tk2r85gfhj8"]
+
+[ext_resource type="Script" path="res://win_game!!.gd" id="1_qadi3"]
+[ext_resource type="Texture2D" uid="uid://b1goad0k7seix" path="res://Small Pixel Style/Tutorial/background tuto.png" id="1_sj0k0"]
+[ext_resource type="Texture2D" uid="uid://bfbcj26gwq5yf" path="res://Menu Stuff/Play button.png" id="2_axpo4"]
+[ext_resource type="FontFile" uid="uid://c85h1bmj4vos3" path="res://Small Pixel Style/Tutorial/superstarorig_memesbruh03.ttf" id="3_pgsoh"]
+[ext_resource type="Texture2D" uid="uid://dos8nj68g4efw" path="res://Art/characters/Playerlight.png" id="5_y058m"]
+[ext_resource type="Texture2D" uid="uid://psbytbs2k211" path="res://Art/Game Icons/torch.png" id="6_y4i8r"]
+
+[node name="WinGame!!" type="CanvasLayer"]
+script = ExtResource("1_qadi3")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_sj0k0")
+
+[node name="play_again" type="Button" parent="TextureRect"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 180.0
+offset_top = 266.0
+offset_right = 862.0
+offset_bottom = 421.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Play Again "
+
+[node name="PlayButton" type="Sprite2D" parent="TextureRect/play_again"]
+position = Vector2(308, 178)
+scale = Vector2(9.165, 10.075)
+texture = ExtResource("2_axpo4")
+
+[node name="Label2" type="Label" parent="TextureRect/play_again"]
+z_index = 3
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.079
+anchor_top = 0.239
+anchor_right = 0.906
+anchor_bottom = 0.826
+offset_left = 0.121998
+offset_top = -0.045002
+offset_right = -340.892
+offset_bottom = -55.03
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_pgsoh")
+theme_override_font_sizes/font_size = 42
+text = "explore Map"
+
+[node name="Label2" type="Label" parent="TextureRect"]
+z_index = 3
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -465.0
+offset_top = -423.0
+offset_right = -95.9999
+offset_bottom = -337.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_pgsoh")
+theme_override_font_sizes/font_size = 100
+text = "YOU Beat"
+
+[node name="TextureRect" type="TextureRect" parent="TextureRect"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -552.0
+offset_top = -258.0
+offset_right = -4.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_y058m")
+
+[node name="TextureRect" type="TextureRect" parent="TextureRect/TextureRect"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.222
+anchor_top = 0.166
+anchor_right = 0.828
+anchor_bottom = 0.772
+offset_left = 0.229988
+offset_top = 0.189995
+offset_right = 0.0199585
+offset_bottom = -0.0200195
+texture = ExtResource("6_y4i8r")
+
+[node name="Label3" type="Label" parent="TextureRect"]
+z_index = 3
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -625.0
+offset_top = -178.0
+offset_right = -112.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_pgsoh")
+theme_override_font_sizes/font_size = 200
+text = "T  RCH"
+
+[connection signal="pressed" from="TextureRect/play_again" to="." method="_on_play_again_pressed"]

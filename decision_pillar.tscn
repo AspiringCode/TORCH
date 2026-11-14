@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3 uid="uid://cb4gli1ce3f4c"]
+
+[ext_resource type="Script" path="res://decision_pillar.gd" id="1_o6y78"]
+[ext_resource type="Texture2D" uid="uid://jpo8q4tw2vqe" path="res://Art/objects/Pillar.png" id="1_vyuha"]
+[ext_resource type="Texture2D" uid="uid://dos8nj68g4efw" path="res://Art/characters/Playerlight.png" id="2_yn384"]
+[ext_resource type="Texture2D" uid="uid://u4fotsi1fc1q" path="res://Small Pixel Style/Tilesets/fantasy_ [version 2.0]/dungeon_ v1.0/fire_.png" id="4_yo1du"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7tkwo"]
+radius = 73.0069
+
+[node name="DecisionPillar" type="Area2D"]
+script = ExtResource("1_o6y78")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_7tkwo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.301075, 0.301075)
+texture = ExtResource("1_vyuha")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(0, -2.38419e-07)
+scale = Vector2(1.94064, 1.88356)
+energy = 1.15
+blend_mode = 2
+shadow_enabled = true
+texture = ExtResource("2_yn384")
+texture_scale = 2.19
+
+[node name="Fire" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(2.71051e-20, -22)
+scale = Vector2(1.6875, 1.71307)
+texture = ExtResource("4_yo1du")
+region_enabled = true
+region_rect = Rect2(16, 16, 16, 16)
+region_filter_clip_enabled = true
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

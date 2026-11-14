@@ -1,0 +1,125 @@
+extends CharacterBody2D
+
+# Speed at which the enemy chases the player
+var speed = 70
+# Flag indicating if the enemy should chase the player
+var player_chase = false
+# Reference to the player node
+var player = null
+
+# Health of the enemy
+var health = 75
+# Flag indicating if the player is in the attack zone
+var player_inattack_zone = false
+# Flag indicating if the enemy can take damage
+var can_take_damage = true
+# Flag indicating if the enemy is alive
+var is_alive = true
+var visibility = false 
+
+signal stop_snail
+signal start_snail
+
+# Called every frame, handles movement, animations, and checks for health and damage
+func _physics_process(delta):
+	update_health()  # Update the enemy's health bar
+	deal_with_damage()  # Handle damage dealt to the enemy
+	
+	if is_alive:
+		if player_chase:
+			# Move the enemy towards the player's position
+			position += (player.position - position) / speed
+			$AnimatedSprite2D.play("walk")  # Play walking animation
+			
+			# Flip the sprite based on the direction of movement
+			if (player.position.x - position.x) < 0:
+				$AnimatedSprite2D.flip_h = true
+			else:
+				$AnimatedSprite2D.flip_h = false
+		else:
+			$AnimatedSprite2D.play("idle")  # Play idle animation if not chasing
+	else:
+		player = null
+		on_death()  # Play death animation
+		await get_tree().create_timer(1).timeout  # Wait for 1 second
+		self.queue_free()  # Remove the enemy from the scene
+
+# Called when a body enters the detection area, starts chasing the player
+func _on_detection_area_body_entered(body):
+	if body.has_method("player"):
+		global.correctPredictions += 1
+		$PointLight2D.visible = true
+		$AnimatedSprite2D.visible = true
+	if is_alive:
+		player = body
+		player_chase = true
+
+
+# Called when a body exits the detection area, stops chasing the player
+func _on_detection_area_body_exited(body):
+	if is_alive:
+		player = null
+		player_chase = false
+
+# Placeholder function for enemy-related methods
+func enemy():
+	pass
+
+# Called when a body enters the enemy's hitbox, checks if it's the player
+func _on_enemy_hitbox_body_entered(body):
+	if body.has_method("player"):
+		player_inattack_zone = true
+
+# Called when a body exits the enemy's hitbox, checks if it's the player
+func _on_enemy_hitbox_body_exited(body):
+	if body.has_method("player"):
+		player_inattack_zone = false
+
+# Handles damage taken by the enemy
+func deal_with_damage():
+	if is_alive:
+		if player_inattack_zone and global.player_current_attack == true:
+			if can_take_damage == true:
+				print(global.player_damage, "Player damage")
+				health -= global.player_damage  # Decrease health by player's damage
+				$take_damage_cooldown.start()  # Start the cooldown for taking damage
+				can_take_damage = false  # Set flag to prevent immediate further damage
+				print("enemy health =", health)
+				if health <= 0:
+					is_alive = false  # Set enemy as dead
+					global.slime_death = true  # Trigger global slime death event
+
+# Updates the enemy's health bar
+func update_health():
+	var healthBar = $enemy_health_bar
+	healthBar.value = health
+	if health >= 75:
+		healthBar.visible = false  # Hide the health bar if health is full
+	else:
+		healthBar.visible = true  # Show the health bar if health is not full
+
+# Called when the damage cooldown timer expires, allows the enemy to take damage again
+func _on_take_damage_cooldown_timeout():
+	can_take_damage = true
+
+# Plays the death animation for the enemy
+func on_death():
+	var anim = $AnimatedSprite2D
+	anim.play("death")
+
+
+func _on_player_captive_body_entered(body: Node2D) -> void:
+	if body.has_method("player"):
+		emit_signal("stop_snail")
+
+func _on_player_captive_body_exited(body: Node2D) -> void:
+	$PointLight2D.visible = false
+	$AnimatedSprite2D.visible = false
+	if body.has_method("player"):
+		emit_signal("start_snail")
+		speed -= 3
+		if $player_captive/CollisionShape2D.shape.radius > $detection_area/PlayerExit.shape.radius + 0.3:
+			$detection_area/PlayerExit.shape.radius += 0.3
+		else:
+			$detection_area/PlayerExit.shape.radius = $player_captive/CollisionShape2D.shape.radius
+		

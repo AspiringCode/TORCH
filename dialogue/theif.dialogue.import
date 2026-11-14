@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://bya6t8jmm4kav"
+path="res://.godot/imported/theif.dialogue-33014355fd59227b4f3f4634346db76d.tres"
+
+[deps]
+
+source_file="res://dialogue/theif.dialogue"
+dest_files=["res://.godot/imported/theif.dialogue-33014355fd59227b4f3f4634346db76d.tres"]
+
+[params]
+
+defaults=true

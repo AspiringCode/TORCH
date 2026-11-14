@@ -1,0 +1,23 @@
+~ start
+
+
+if global.global_light_grass >= 3:
+	Princess: You stand at the precipice of your journey, adventurer. Before you lies the final challenge, a battle that will test your courage and strength to their limits.
+	Princess: Are you ready to face this perilous encounter?
+
+	- Yes
+		The Light: I would love to.
+		Princess: Your determination shines brightly. Know that you do not walk this path alone. The spirits of past heroes and the hopes of many rest upon your shoulders.
+		Princess: Take this moment to gather your thoughts and steel your resolve. When you are prepared, step forth, and the battle shall commence.
+
+	- No
+		The Light: I would not love to.
+		Princess: I sense uncertainty in your heart, and that is natural. The road ahead is daunting, and fear is a companion to many who tread it.
+		Princess: Remember, bravery is not the absence of fear but the strength to face it. Take all the time you need. The final battle will wait until you are ready to confront it head-on.
+else:
+	Princess: Sorry Adventurer. You do not have nearly enough for what it takes to finish this game. 
+	Princess: Ready yourself further.
+
+
+
+=> END

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://d2y7w0av1ffxg"]
+
+[ext_resource type="Script" path="res://data_logger.gd" id="1_p2t7w"]
+
+[node name="DataLogger" type="Node"]
+script = ExtResource("1_p2t7w")

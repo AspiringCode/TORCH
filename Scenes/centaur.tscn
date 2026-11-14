@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://2dlhlvv5cu5o"]
+
+[ext_resource type="Texture2D" uid="uid://d2cebmr63wlox" path="res://Small Pixel Style/Sprites/forestSprites_ v1.2/centaur_.png" id="1_xlgve"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_swsm5"]
+atlas = ExtResource("1_xlgve")
+region = Rect2(0, 0, 28, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bswsx"]
+atlas = ExtResource("1_xlgve")
+region = Rect2(28, 0, 28, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65rsd"]
+atlas = ExtResource("1_xlgve")
+region = Rect2(56, 0, 28, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4r64w"]
+atlas = ExtResource("1_xlgve")
+region = Rect2(84, 0, 28, 28)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_fklo8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_swsm5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bswsx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_65rsd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4r64w")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="centaur" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_fklo8")
+animation = &"idle"

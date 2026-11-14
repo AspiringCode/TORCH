@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://c8rgcd54jfnmt"]
+
+[node name="Camera2D" type="Camera2D"]
+position = Vector2(1, 1)
+zoom = Vector2(4, 4)
+limit_left = 0
+limit_top = 0
+limit_right = 3126
+limit_bottom = 2114
+limit_smoothed = true
+position_smoothing_enabled = true
+rotation_smoothing_enabled = true
+drag_horizontal_enabled = true
+drag_vertical_enabled = true

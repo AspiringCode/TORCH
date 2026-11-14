@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://c1k8lqtd00863"]
+
+[ext_resource type="Texture2D" uid="uid://i0bp1g4w6410" path="res://Small Pixel Style/Sprites/forestSprites_ v1.2/thief_.png" id="1_vh6wq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ji108"]
+atlas = ExtResource("1_vh6wq")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmep1"]
+atlas = ExtResource("1_vh6wq")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htejj"]
+atlas = ExtResource("1_vh6wq")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_efdhx"]
+atlas = ExtResource("1_vh6wq")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dhebo"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ji108")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmep1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htejj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_efdhx")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="theif" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_dhebo")
+animation = &"idle"

@@ -1,0 +1,22 @@
+extends CanvasLayer
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready():
+	if global.transport % 2 != 0:
+		$play_again/Label2.text = "Restart"
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	pass
+
+# Switching to the start screen or ame screen
+func _on_play_again_pressed():
+	if global.transport % 2 != 0:
+		global.grass_position = Vector2(8,82)
+	get_tree().change_scene_to_file("res://Scenes/new_world.tscn")
+	
+
+func _on_quit_pressed():
+	global.grass_position = Vector2(8,82)
+	get_tree().change_scene_to_file("res://Scenes/start.tscn")

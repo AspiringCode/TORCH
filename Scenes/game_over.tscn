@@ -1,0 +1,119 @@
+[gd_scene load_steps=7 format=3 uid="uid://670g0113lhl1"]
+
+[ext_resource type="Script" path="res://Scripts/game_over.gd" id="1_2xlse"]
+[ext_resource type="Texture2D" uid="uid://dx8lpmrm16f47" path="res://Menu Stuff/Background.png" id="2_vci8q"]
+[ext_resource type="FontFile" uid="uid://c85h1bmj4vos3" path="res://Small Pixel Style/Tutorial/superstarorig_memesbruh03.ttf" id="3_l6ab6"]
+[ext_resource type="Texture2D" uid="uid://bfbcj26gwq5yf" path="res://Menu Stuff/Play button.png" id="4_4j7bu"]
+[ext_resource type="Texture2D" uid="uid://bu2bxld67v5fj" path="res://Menu Stuff/Quit Button.png" id="5_1orkm"]
+[ext_resource type="AudioStream" uid="uid://bcs0u2x4pvp8i" path="res://audio/Dark Forest ｜ 8-Bit Music ｜ By ~Gar.wav" id="6_tar8w"]
+
+[node name="Game Over" type="CanvasLayer"]
+script = ExtResource("1_2xlse")
+
+[node name="background" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_vci8q")
+
+[node name="play_again" type="Button" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -498.0
+offset_top = -177.0
+offset_right = 506.0
+offset_bottom = 13.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Play Again "
+
+[node name="PlayButton" type="Sprite2D" parent="play_again"]
+position = Vector2(443, 220)
+scale = Vector2(14.57, 14.57)
+texture = ExtResource("4_4j7bu")
+
+[node name="Label2" type="Label" parent="play_again"]
+z_index = 3
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -228.0
+offset_top = -174.0
+offset_right = -53.0
+offset_bottom = -130.0
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_l6ab6")
+theme_override_font_sizes/font_size = 50
+text = "RESPAWN"
+
+[node name="quit" type="Button" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -503.0
+offset_top = 99.0
+offset_right = 501.0
+offset_bottom = 297.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Start Screen"
+
+[node name="QuitButton" type="Sprite2D" parent="quit"]
+position = Vector2(510, 114)
+scale = Vector2(14.57, 14.57)
+texture = ExtResource("5_1orkm")
+
+[node name="Label3" type="Label" parent="quit"]
+z_index = 3
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.51
+anchor_top = 0.949
+anchor_right = 0.51
+anchor_bottom = 0.949
+offset_left = -123.04
+offset_top = -183.902
+offset_right = -26.04
+offset_bottom = -139.902
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_l6ab6")
+theme_override_font_sizes/font_size = 50
+text = "QUIT"
+
+[node name="Label" type="Label" parent="."]
+z_index = 3
+anchors_preset = -1
+anchor_left = 0.503
+anchor_top = 0.511
+anchor_right = 0.503
+anchor_bottom = 0.511
+offset_left = -412.76
+offset_top = -448.88
+offset_right = -85.76
+offset_bottom = -383.88
+scale = Vector2(2.53, 2.53)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_l6ab6")
+theme_override_font_sizes/font_size = 75
+text = "GAME OVER"
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6_tar8w")
+autoplay = true
+
+[connection signal="pressed" from="play_again" to="." method="_on_play_again_pressed"]
+[connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]

@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://bl40iaxk27gys"]
+
+[ext_resource type="Texture2D" uid="uid://d84n7pd84qpy" path="res://Small Pixel Style/Sprites/forestSprites_ v1.2/gnome_.png" id="1_hn6y8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r5ns7"]
+atlas = ExtResource("1_hn6y8")
+region = Rect2(96, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ox8s"]
+atlas = ExtResource("1_hn6y8")
+region = Rect2(120, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fxr4s"]
+atlas = ExtResource("1_hn6y8")
+region = Rect2(144, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l38pf"]
+atlas = ExtResource("1_hn6y8")
+region = Rect2(168, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ese5i"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r5ns7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ox8s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fxr4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l38pf")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="gnome" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_ese5i")
+animation = &"idle"

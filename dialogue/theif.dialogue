@@ -1,0 +1,21 @@
+~ start
+
+if global.player_coins >= 5:
+	Thief: Hi! I'm in a bit of a crunch for food and nessecities to feed my family of 26. 
+	Thief: Do you think you could give me 5-10 coins to get me started finding a job?
+	- No
+		The Light: I'm sorry, I can't spare any coins. I'm on an adventure of my own, to save the kingdom.
+		Thief: Well, I'LL BE TAKING YOUR MONEY ANYWAYS!!!!
+
+
+	- Yes
+		The Light: Alright, here is 5 coins. 
+	global.player_coins -= 5
+else:
+	Thief: Hi! I'm in a bit of a crunch for food and nesseceties to feed my family of 26. 
+	Thief: Do you think you could give me 5-10 coins to get me started finding a job?
+	- No
+		The Light: I'm sorry, I can't spare any coins. I'm on an adventure of my own, to save the kingdom.
+		Thief: NO!!! GIVE ME MY MONEY!!!
+
+=> END

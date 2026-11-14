@@ -1,0 +1,167 @@
+[gd_scene load_steps=20 format=3 uid="uid://da8sgo06dli37"]
+
+[ext_resource type="Script" path="res://Scenes/dinosaur.gd" id="1_tvyky"]
+[ext_resource type="Texture2D" uid="uid://pi58c8ftnlpt" path="res://Small Pixel Style/Sprites/desertSprites_ [version 1.0]/dinosaur_.png" id="2_h7iy4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jm2dl"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(0, 288, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nsl16"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(32, 288, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yls1e"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(64, 288, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7j0vp"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(96, 288, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7qyhl"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(0, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_inqnf"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(32, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_df4nd"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(64, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6icub"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(96, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_syg8p"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7hhg"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dg0ma"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hless"]
+atlas = ExtResource("2_h7iy4")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_s83ji"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jm2dl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nsl16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yls1e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7j0vp")
+}],
+"loop": true,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7qyhl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_inqnf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_df4nd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6icub")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_syg8p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j7hhg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dg0ma")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hless")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_gui14"]
+radius = 33.0151
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8h2ak"]
+radius = 179.07
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ortwh"]
+radius = 43.0116
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_bvk6y"]
+light_mode = 1
+
+[node name="dinosaur" type="CharacterBody2D"]
+script = ExtResource("1_tvyky")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, 8)
+scale = Vector2(3.75, 3.75)
+sprite_frames = SubResource("SpriteFrames_s83ji")
+animation = &"walk"
+frame_progress = 0.76118
+offset = Vector2(0, -6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_gui14")
+
+[node name="detection_area" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="detection_area"]
+shape = SubResource("CircleShape2D_8h2ak")
+
+[node name="dinosaur_hitbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="dinosaur_hitbox"]
+position = Vector2(2, -7)
+shape = SubResource("CircleShape2D_ortwh")
+
+[node name="take_damage_cooldown" type="Timer" parent="."]
+wait_time = 0.5
+
+[node name="dinosaur_health_bar" type="ProgressBar" parent="."]
+modulate = Color(0, 1, 0, 1)
+self_modulate = Color(0, 1, 0, 1)
+light_mask = 0
+material = SubResource("CanvasItemMaterial_bvk6y")
+offset_left = -96.0
+offset_top = -84.0
+offset_right = 1864.0
+offset_bottom = 196.0
+scale = Vector2(0.1, 0.1)
+max_value = 500.0
+show_percentage = false
+
+[connection signal="body_entered" from="detection_area" to="." method="_on_detection_area_body_entered"]
+[connection signal="body_exited" from="detection_area" to="." method="_on_detection_area_body_exited"]
+[connection signal="body_entered" from="dinosaur_hitbox" to="." method="_on_dinosaur_hitbox_body_entered"]
+[connection signal="body_exited" from="dinosaur_hitbox" to="." method="_on_dinosaur_hitbox_body_exited"]
+[connection signal="timeout" from="take_damage_cooldown" to="." method="_on_take_damage_cooldown_timeout"]

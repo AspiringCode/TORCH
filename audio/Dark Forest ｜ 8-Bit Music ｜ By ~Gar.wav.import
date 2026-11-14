@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bcs0u2x4pvp8i"
+path="res://.godot/imported/Dark Forest ｜ 8-Bit Music ｜ By ~Gar.wav-cf9083bde6911252495ec82491f98afd.sample"
+
+[deps]
+
+source_file="res://audio/Dark Forest ｜ 8-Bit Music ｜ By ~Gar.wav"
+dest_files=["res://.godot/imported/Dark Forest ｜ 8-Bit Music ｜ By ~Gar.wav-cf9083bde6911252495ec82491f98afd.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=2
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

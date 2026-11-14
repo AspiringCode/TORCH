@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://bxrouibii58ko"]
+
+[ext_resource type="Texture2D" uid="uid://drnkscsmg8b4v" path="res://Small Pixel Style/Sprites/robinHood_ v1.1/maidMarian_.png" id="1_hhvyd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_51uvr"]
+atlas = ExtResource("1_hhvyd")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_npm8u"]
+atlas = ExtResource("1_hhvyd")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mbun6"]
+atlas = ExtResource("1_hhvyd")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2bcxr"]
+atlas = ExtResource("1_hhvyd")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_si4hj"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_51uvr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_npm8u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mbun6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2bcxr")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="pwincess" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_si4hj")
+animation = &"idle"

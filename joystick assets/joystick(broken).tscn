@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3 uid="uid://b15lp36i8671"]
+
+[ext_resource type="Script" path="res://joystick assets/joystick(broken).gd" id="1_ycjbi"]
+[ext_resource type="Texture2D" uid="uid://dt0ov84do36ss" path="res://joystick assets/Joystick.png" id="2_lmrc4"]
+[ext_resource type="Texture2D" uid="uid://dyglo2wdx1mo5" path="res://joystick assets/SmallHandleFilledGrey.png" id="3_v1w4a"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2068s"]
+radius = 298.965
+
+[node name="Joystick" type="Area2D"]
+script = ExtResource("1_ycjbi")
+
+[node name="BigCircle" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_lmrc4")
+
+[node name="SmallCircle" type="Sprite2D" parent="BigCircle"]
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("3_v1w4a")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_2068s")
