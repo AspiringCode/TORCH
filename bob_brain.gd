@@ -176,6 +176,29 @@ func intercept(bob_at: String, chain: Array, player_pos: Vector2, bob_speed: flo
 			break
 	return path
 
+func _share(from: String, to: String, came_from: String) -> float:
+	var total := 0.0
+	for t in prior[from]:
+		total += max(mean(from, t, came_from), 0.0)
+	return max(mean(from, to, came_from), 0.0) / total if total > 0.0 else 1.0 / prior[from].size()
+
+func hedge_target(from: String, came_from: String) -> String:
+	var where := {}
+	for a in prior[from]:
+		for b in prior.get(a, {}):
+			where[b] = where.get(b, 0.0) + _share(from, a, came_from) * _share(a, b, from)
+	var best := from
+	var best_walk := INF
+	for c in pos:
+		var walk := 0.0
+		for n in where:
+			var path := find_path(c, n)
+			walk += where[n] * (INF if path.is_empty() else path_length(path))
+		if walk < best_walk:
+			best_walk = walk
+			best = c
+	return best
+
 func nearest(point: Vector2) -> String:
 	var best := ""
 	for n in pos:

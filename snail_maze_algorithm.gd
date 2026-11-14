@@ -9,6 +9,9 @@ var est_speed := 90.0
 var est_velocity := Vector2.ZERO
 var believed := Vector2.ZERO
 var came_from := ""
+var trust := 1.0
+const SURPRISE = 0.9
+const HEDGE_BELOW = 0.4
 var overdue_at := INF
 @export var data_path: NodePath
 @onready var data = get_node(data_path) as Node
@@ -347,6 +350,9 @@ func build_corridors() -> void:
 func onNodeVisited(node):
 	var redundant = false
 	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
+		var options = brain.prior[String(lastNodeVisited.name)]
+		var surprised = brain.mean(String(lastNodeVisited.name), String(node.name), came_from) < SURPRISE / options.size()
+		trust = lerp(trust, 0.0 if surprised else 1.0, 0.3)
 		for to in brain.prior[String(lastNodeVisited.name)]:
 			brain.observe(String(lastNodeVisited.name), to, 1.0 if to == String(node.name) else 0.0, came_from)
 		if memory_path != "":
@@ -377,11 +383,24 @@ func plan():
 	nextNodePredicted = decidePath(lastNodeVisited)
 	var chain = brain.likely_chain(String(nextNodePredicted.name), from, DEPTH)
 	enemy.patrol_speed = lerp(enemy.PATROL_SPEED, enemy.SPRINT_SPEED, clamp(brain.mean(from, chain[0], came_from), 0.0, 1.0))
-	var route = brain.intercept(brain.nearest(enemy.global_position), chain, believed, enemy.patrol_speed, est_speed)
-	enemy.path = brain.waypoints(route)
+	var lead = []
+	var start = brain.nearest(enemy.global_position)
+	for i in enemy.path.size():
+		var checkpoint = brain.pos.find_key(enemy.path[i])
+		if checkpoint != null:
+			lead = enemy.path.slice(0, i)
+			start = checkpoint
+			break
+	var route
+	if trust < HEDGE_BELOW:
+		enemy.patrol_speed = enemy.PATROL_SPEED
+		route = brain.find_path(start, brain.hedge_target(from, came_from))
+	else:
+		route = brain.intercept(start, chain, believed, enemy.patrol_speed, est_speed)
+	enemy.path = lead + brain.waypoints(route)
 	overlay.guess = chain.map(func(n): return brain.pos[n])
 	overdue_at = Time.get_ticks_msec() / 1000.0 + OVERDUE * brain.pos[from].distance_to(brain.pos[chain[0]]) / est_speed
-	print(from, "->", chain, " Bob via ", route)
+	print(from, "->", chain, " Bob via ", route, " (hedging)" if trust < HEDGE_BELOW else "")
 	
 
 func decidePath(node):
