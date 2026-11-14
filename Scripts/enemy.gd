@@ -16,6 +16,8 @@ var can_take_damage = true
 # Flag indicating if the enemy is alive
 var is_alive = true
 var visibility = false 
+var path: Array = []
+const PATROL_SPEED = 110.0
 
 signal stop_snail
 signal start_snail
@@ -36,6 +38,12 @@ func _physics_process(delta):
 				$AnimatedSprite2D.flip_h = true
 			else:
 				$AnimatedSprite2D.flip_h = false
+		elif not path.is_empty():
+			$AnimatedSprite2D.flip_h = path[0].x < global_position.x
+			global_position = global_position.move_toward(path[0], PATROL_SPEED * delta)
+			if global_position.is_equal_approx(path[0]):
+				path.pop_front()
+			$AnimatedSprite2D.play("walk")
 		else:
 			$AnimatedSprite2D.play("idle")  # Play idle animation if not chasing
 	else:

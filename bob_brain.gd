@@ -6,13 +6,21 @@ const BETA0 := 0.05
 
 var prior := {}
 var posterior := {}
+var pos := {}
+var links := {}
 var rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	rng.randomize()
 
-func set_graph(base: Dictionary) -> void:
+func set_graph(base: Dictionary, positions: Dictionary) -> void:
 	prior = base
+	pos = positions
+	links = {}
+	for a in base:
+		for b in base[a]:
+			links.get_or_add(a, {})[b] = true
+			links.get_or_add(b, {})[a] = true
 
 func _params(from: String, to: String) -> Array:
 	var row: Dictionary = posterior.get_or_add(from, {})
@@ -61,3 +69,74 @@ func likely_chain(first: String, came_from: String, depth: int) -> Array:
 		cur = best
 		chain.append(cur)
 	return chain
+
+func find_path(start: String, goal: String) -> Array:
+	if start == goal:
+		return [start]
+	var ends := [start, goal]
+	var g := [{start: 0.0}, {goal: 0.0}]
+	var parent := [{}, {}]
+	var open := [{start: true}, {goal: true}]
+	var best := INF
+	var meet := ""
+	while not open[0].is_empty() and not open[1].is_empty():
+		var top := [_cheapest(open[0], g[0], goal), _cheapest(open[1], g[1], start)]
+		if top[0][1] >= best or top[1][1] >= best:
+			break
+		var s := 0 if top[0][1] <= top[1][1] else 1
+		var n: String = top[s][0]
+		open[s].erase(n)
+		for m in links.get(n, {}):
+			var cost: float = g[s][n] + pos[n].distance_to(pos[m])
+			if cost < g[s].get(m, INF):
+				g[s][m] = cost
+				parent[s][m] = n
+				open[s][m] = true
+			if g[1 - s].has(m) and g[s][m] + g[1 - s][m] < best:
+				best = g[s][m] + g[1 - s][m]
+				meet = m
+	if meet == "":
+		return []
+	var path := [meet]
+	for s in 2:
+		var n := meet
+		while n != ends[s]:
+			n = parent[s][n]
+			if s == 0:
+				path.push_front(n)
+			else:
+				path.append(n)
+	return path
+
+func _cheapest(open: Dictionary, g: Dictionary, target: String) -> Array:
+	var best := ["", INF]
+	for n in open:
+		var f: float = g[n] + pos[n].distance_to(pos[target])
+		if f < best[1]:
+			best = [n, f]
+	return best
+
+func path_length(path: Array) -> float:
+	var total := 0.0
+	for i in range(1, path.size()):
+		total += pos[path[i - 1]].distance_to(pos[path[i]])
+	return total
+
+func intercept(bob_at: String, chain: Array, player_pos: Vector2, bob_speed: float, player_speed: float) -> Array:
+	var path := []
+	var player_dist := 0.0
+	var at := player_pos
+	for n in chain:
+		player_dist += at.distance_to(pos[n])
+		at = pos[n]
+		path = find_path(bob_at, n)
+		if path_length(path) / bob_speed <= player_dist / player_speed:
+			break
+	return path
+
+func nearest(point: Vector2) -> String:
+	var best := ""
+	for n in pos:
+		if best == "" or point.distance_squared_to(pos[n]) < point.distance_squared_to(pos[best]):
+			best = n
+	return best

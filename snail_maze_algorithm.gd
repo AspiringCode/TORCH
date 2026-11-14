@@ -115,6 +115,7 @@ func _process(delta: float) -> void:
 func in_snail_captive_zone():
 	print("stop_snail")
 	halt = true
+	enemy.path = []
 
 func left_snail_captive_zone():
 	print("start_snail")
@@ -259,12 +260,14 @@ func _on_data_ready():
 	]
 }
 	var base = {}
+	var positions = {}
 	for n in nodeDictionary:
 		by_name[String(n.name)] = n
+		positions[String(n.name)] = n.global_position
 		base[String(n.name)] = {}
 		for e in nodeDictionary[n]:
 			base[String(n.name)][String(e[0].name)] = e[1]
-	brain.set_graph(base)
+	brain.set_graph(base, positions)
 	export_full_graph()
 	for i in range(global.landmark_list.size()):
 		var cb = Callable(self, "onNodeVisited")
@@ -290,8 +293,9 @@ func onNodeVisited(node):
 		penaltyExploitReversal()
 		nextNodePredicted = decidePath(lastNodeVisited)
 		var chain = brain.likely_chain(String(nextNodePredicted.name), String(node.name), DEPTH)
-		enemy.global_position = by_name[chain[-1]].global_position
-		print(node.name, "->", chain)
+		var route = brain.intercept(brain.nearest(enemy.global_position), chain, player.global_position, enemy.PATROL_SPEED, player.speed)
+		enemy.path = route.map(func(n): return brain.pos[n])
+		print(node.name, "->", chain, " Bob via ", route)
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 	
 
