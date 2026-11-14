@@ -303,15 +303,11 @@ func decidePath(node):
 			playerVectorWeightage(
 			transitionFrequencyWeightage(nodeList, node)))))
 		
-		var sum = 0
-		var rng = RandomNumberGenerator.new()
-		rng.randomize()
-		var decider = rng.randf()
-		for i in range(nodeList.size()):
-			sum += nodeList[i][1]
-			if decider <= sum:
-				return nodeList[i][0]
-		return nodeList[0][0]
+		var best = 0
+		for i in range(1, nodeList.size()):
+			if nodeList[i][1] > nodeList[best][1]:
+				best = i
+		return nodeList[best][0]
 	return "Incorrect Node Given"
 	
 ## Basic Pattern Recognition
@@ -358,23 +354,20 @@ func playerDistancerWeightage(nodeList: Array, data = false) -> Array:
 	return normalizeProbabilities(nodeList)
 
 
-##Using dot product formula where a * b = |a||b|cos(theta), assuming the following code in datalogger:
+const LOOKAHEAD = 1.0
+const AIM_NOISE = 12.0
+
+func predictedPlayerPos() -> Vector2:
+	var noise = Vector2(randfn(0.0, AIM_NOISE), randfn(0.0, AIM_NOISE))
+	return player.global_position + player.move_vector * player.speed * LOOKAHEAD + noise
+
 func playerVectorWeightage(nodeList: Array) -> Array:
-	player_vector = player.move_vector * player.speed
-	var lm_to_player_vector = (Vector2(nodeList[0][0].global_position.x, nodeList[0][0].global_position.y) - player_pos)
-	var minimum_angle = ((player_vector.x * lm_to_player_vector.x) + (player_vector.y*lm_to_player_vector.y)) / (sqrt(player_vector.x ** 2 + player_vector.y ** 2) * sqrt(lm_to_player_vector.x ** 2 + lm_to_player_vector.y ** 2))
-	minimum_angle = clamp(minimum_angle, -1.00, 1.00)
-	tempNodeList[0][2] = minimum_angle if minimum_angle != null else 0
-	minimum_angle = rad_to_deg(acos(minimum_angle))
+	var bob = enemy.global_position
+	var to_player = (predictedPlayerPos() - bob).normalized()
 	var index = 0
-	for i in range(1, nodeList.size()):
-		lm_to_player_vector = (Vector2(nodeList[i][0].global_position.x, nodeList[i][0].global_position.y) - player_pos)
-		var current_angle = ((player_vector.x * lm_to_player_vector.x) + (player_vector.y*lm_to_player_vector.y)) / (sqrt(player_vector.x ** 2 + player_vector.y ** 2) * sqrt(lm_to_player_vector.x ** 2 + lm_to_player_vector.y ** 2))
-		current_angle = clamp(current_angle, -1.00, 1.00)
-		tempNodeList[i][2] = current_angle if current_angle != null else 0
-		current_angle = rad_to_deg(acos(current_angle))
-		if current_angle < minimum_angle:
-			minimum_angle = current_angle
+	for i in range(nodeList.size()):
+		tempNodeList[i][2] = (nodeList[i][0].global_position - bob).normalized().dot(to_player)
+		if tempNodeList[i][2] > tempNodeList[index][2]:
 			index = i
 	nodeList[index][1] += 0.50
 	return normalizeProbabilities(nodeList)
