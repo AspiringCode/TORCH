@@ -25,6 +25,7 @@ var brain = Brain.new()
 var memory_path = "user://bob_memory.json"
 var overlay = preload("res://bob_debug_overlay.gd").new()
 var hud = preload("res://bob_hud.gd").new()
+var minimap = preload("res://bob_minimap.gd").new()
 var by_name = {}
 var last_visit_time: Dictionary = {}
 var totalPredictions = 0
@@ -42,6 +43,13 @@ func _ready() -> void:
 	overlay.bob = enemy
 	layer.add_child(overlay)
 	add_child(layer)
+	var map_layer = CanvasLayer.new()
+	map_layer.layer = 11
+	minimap.brain = brain
+	minimap.bob = enemy
+	minimap.player = get_node_or_null("../player")
+	map_layer.add_child(minimap)
+	add_child(map_layer)
 	hud.bob = enemy
 	hud.player = player
 	hud.music = get_node_or_null("../AudioStreamPlayer2D")
@@ -399,6 +407,7 @@ func plan():
 		route = brain.intercept(start, chain, believed, enemy.patrol_speed, est_speed)
 	enemy.path = lead + brain.waypoints(route)
 	overlay.guess = chain.map(func(n): return brain.pos[n])
+	minimap.guess = overlay.guess
 	overdue_at = Time.get_ticks_msec() / 1000.0 + OVERDUE * brain.pos[from].distance_to(brain.pos[chain[0]]) / est_speed
 	print(from, "->", chain, " Bob via ", route, " (hedging)" if trust < HEDGE_BELOW else "")
 	
