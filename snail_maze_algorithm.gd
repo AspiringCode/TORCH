@@ -21,6 +21,7 @@ var _accum_time: float = 0.0
 var halt = false
 var nodeDictionary = {}
 const Brain = preload("res://bob_brain.gd")
+const Cave = preload("res://cave_map.gd")
 var brain = Brain.new()
 var memory_path = "user://bob_memory.json"
 var overlay = preload("res://bob_debug_overlay.gd").new()
@@ -48,6 +49,7 @@ func _ready() -> void:
 	minimap.brain = brain
 	minimap.bob = enemy
 	minimap.player = get_node_or_null("../player")
+	minimap.tiles = get_node_or_null("../TileMap")
 	map_layer.add_child(minimap)
 	add_child(map_layer)
 	hud.bob = enemy
@@ -288,6 +290,8 @@ func _on_data_ready():
 		[ global.intersection_list[9],  0.50 ]   # "DecisionPillar10"
 	]
 }
+	if global.map == 2:
+		nodeDictionary = build_cave()
 	var base = {}
 	var positions = {}
 	for n in nodeDictionary:
@@ -303,7 +307,8 @@ func _on_data_ready():
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
 		if saved is Dictionary:
 			brain.posterior = saved
-	export_full_graph()
+	if global.map == 1:
+		export_full_graph()
 	for i in range(global.landmark_list.size()):
 		var cb = Callable(self, "onNodeVisited")
 		global.landmark_list[i].connect("landmarkNumber", cb)
@@ -311,6 +316,62 @@ func _on_data_ready():
 		var cb = Callable(self, "onNodeVisited")
 		global.intersection_list[i].connect("whichIntersection", cb)
 	
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2]:
+		global.map = 1 if event.keycode == KEY_1 else 2
+		get_tree().reload_current_scene()
+
+func build_cave() -> Dictionary:
+	var tiles := get_node("../TileMap") as TileMap
+	memory_path = ""
+	var logger = get_node_or_null("../DataLogger")
+	if logger and prediction.is_connected(logger.featureCompilation):
+		prediction.disconnect(logger.featureCompilation)
+	for extra in ["skeleton", "Orc", "Golem", "Hobgoblin", "goblin", "slime", "devil", "desert house"]:
+		if has_node("../" + extra):
+			get_node("../" + extra).queue_free()
+	var count = {}
+	var box = Rect2i(tiles.get_used_cells_by_id(0, 13)[0], Vector2i.ONE)
+	for c in tiles.get_used_cells(0):
+		var key = [tiles.get_cell_source_id(0, c), tiles.get_cell_atlas_coords(0, c)]
+		count[key] = count.get(key, 0) + 1
+		if key[0] == 13:
+			box = box.expand(c)
+	var path_tile = null
+	var wall_tile = null
+	for key in count:
+		if key[0] == 13 and (path_tile == null or count[key] > count[path_tile]):
+			path_tile = key
+		if key[0] != 13 and (wall_tile == null or count[key] > count[wall_tile]):
+			wall_tile = key
+	var w = min(box.size.x, 120)
+	var h = min(box.size.y, 80)
+	var rng = RandomNumberGenerator.new()
+	var floor = Cave.generate(w, h, rng)
+	var nodes = global.landmark_list + global.intersection_list
+	var made = Cave.checkpoints(floor, nodes.size(), rng)
+	tiles.clear()
+	for y in range(-20, h + 20):
+		for x in range(-20, w + 20):
+			var tile = path_tile if floor.has(Vector2i(x, y)) else wall_tile
+			tiles.set_cell(0, box.position + Vector2i(x, y), tile[0], tile[1])
+	var order = range(nodes.size())
+	order.sort_custom(func(a, b): return made.links[a].size() < made.links[b].size())
+	var node_of = {}
+	for i in order.size():
+		node_of[order[i]] = nodes[i]
+		nodes[i].global_position = tiles.to_global(tiles.map_to_local(box.position + made.sites[order[i]]))
+	var table = {}
+	for i in node_of:
+		table[node_of[i]] = made.links[i].keys().map(func(j): return [node_of[j], 1.0 / made.links[i].size()])
+	player.global_position = nodes[0].global_position
+	enemy.global_position = nodes[0].global_position
+	for n in nodes:
+		if n.global_position.distance_to(player.global_position) > enemy.global_position.distance_to(player.global_position):
+			enemy.global_position = n.global_position
+	print("INFO: cave of ", floor.size(), " floor tiles, ", w, "x", h)
+	return table
 
 const MAX_DETOUR = 3.0
 

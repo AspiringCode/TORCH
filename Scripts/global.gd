@@ -26,3 +26,4 @@ var nextNodePredicted: Node = null
 var actualNodeVisited: Node = null
 var correctPredictions = 0
 var totalPredictions = 0
+var map = 1
