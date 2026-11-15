@@ -335,9 +335,11 @@ func build_cave() -> Dictionary:
 	var box = Rect2i(tiles.get_used_cells_by_id(0, 13)[0], Vector2i.ONE)
 	for c in tiles.get_used_cells(0):
 		var key = [tiles.get_cell_source_id(0, c), tiles.get_cell_atlas_coords(0, c)]
-		count[key] = count.get(key, 0) + 1
 		if key[0] == 13:
 			box = box.expand(c)
+		elif tiles.get_cell_tile_data(0, c).get_collision_polygons_count(0) == 0:
+			continue
+		count[key] = count.get(key, 0) + 1
 	var path_tile = null
 	var wall_tile = null
 	for key in count:
@@ -370,7 +372,7 @@ func build_cave() -> Dictionary:
 	for n in nodes:
 		if n.global_position.distance_to(player.global_position) > enemy.global_position.distance_to(player.global_position):
 			enemy.global_position = n.global_position
-	print("INFO: cave of ", floor.size(), " floor tiles, ", w, "x", h)
+	print("INFO: cave of ", floor.size(), " floor tiles, ", w, "x", h, ", wall tile ", wall_tile, " x", count[wall_tile])
 	return table
 
 const MAX_DETOUR = 3.0
