@@ -32,6 +32,10 @@ const TIRED = 1.0
 var chase_clock := 0.0
 var lunge_dir := Vector2.ZERO
 var frozen_until := 0.0
+const GRACE = 0.8
+var lost_for := -1.0
+var last_seen := Vector2.ZERO
+var last_heading := Vector2.ZERO
 
 signal stop_snail
 signal start_snail
@@ -61,11 +65,22 @@ func _physics_process(delta):
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
 	if is_alive:
+		if lost_for >= 0.0:
+			lost_for += delta
+			if lost_for > GRACE:
+				path.push_front(last_seen)
+				patrol_speed = SEARCH_SPEED
+				lost_player.emit(last_seen, last_heading)
+				player = null
+				player_chase = false
+				lost_for = -1.0
 		$CollisionShape2D.disabled = phase() == "frozen"
 		if phase() == "frozen":
 			$AnimatedSprite2D.play("idle")
 		elif player_chase:
 			chase_clock += delta
+			if player_inattack_zone and phase() == "chase":
+				chase_clock = CHASE_TIME + WINDUP + LUNGE_TIME
 			var gap = position.distance_to(player.position)
 			match phase():
 				"windup":
@@ -99,25 +114,24 @@ func _physics_process(delta):
 
 # Called when a body enters the detection area, starts chasing the player
 func _on_detection_area_body_entered(body):
-	if body.has_method("player"):
-		global.correctPredictions += 1
+	if is_alive and body.has_method("player"):
 		$PointLight2D.visible = true
-	if is_alive:
+		if not player_chase:
+			global.correctPredictions += 1
+			chase_clock = 0.0
 		player = body
 		player_chase = true
-		chase_clock = 0.0
+		lost_for = -1.0
 
 
 # Called when a body exits the detection area, stops chasing the player
 func _on_detection_area_body_exited(body):
-	if is_alive and body.has_method("player"):
-		path.push_front(body.global_position)
-		patrol_speed = SEARCH_SPEED
-		var heading: Vector2 = body.move_vector.normalized()
-		lost_player.emit(body.global_position, heading if heading != Vector2.ZERO else global_position.direction_to(body.global_position))
-	if is_alive:
-		player = null
-		player_chase = false
+	if is_alive and body.has_method("player") and player_chase:
+		lost_for = 0.0
+		last_seen = body.global_position
+		last_heading = body.move_vector.normalized()
+		if last_heading == Vector2.ZERO:
+			last_heading = global_position.direction_to(last_seen)
 
 # Placeholder function for enemy-related methods
 func enemy():
