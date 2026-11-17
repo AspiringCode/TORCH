@@ -24,8 +24,33 @@ const CHASE_MAX = 140.0
 const SEARCH_SPEED = 70.0
 var patrol_speed = PATROL_SPEED
 
+const CHASE_TIME = 3.0
+const WINDUP = 0.5
+const LUNGE_TIME = 0.4
+const LUNGE_SPEED = 240.0
+const TIRED = 1.0
+var chase_clock := 0.0
+var lunge_dir := Vector2.ZERO
+var frozen_until := 0.0
+
 signal stop_snail
 signal start_snail
+signal lost_player(seen_at, heading)
+
+func vision() -> float:
+	return $detection_area/PlayerExit.shape.radius * $detection_area/PlayerExit.global_scale.x
+
+func phase() -> String:
+	if Time.get_ticks_msec() / 1000.0 < frozen_until:
+		return "frozen"
+	if not player_chase:
+		return "calm"
+	var t = fmod(chase_clock, CHASE_TIME + WINDUP + LUNGE_TIME + TIRED)
+	if t < CHASE_TIME:
+		return "chase"
+	if t < CHASE_TIME + WINDUP:
+		return "windup"
+	return "lunge" if t < CHASE_TIME + WINDUP + LUNGE_TIME else "tired"
 
 # Called every frame, handles movement, animations, and checks for health and damage
 func _physics_process(delta):
@@ -33,11 +58,21 @@ func _physics_process(delta):
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
 	if is_alive:
-		if player_chase:
-			# Move the enemy towards the player's position
+		if phase() == "frozen":
+			$AnimatedSprite2D.play("idle")
+		elif player_chase:
+			chase_clock += delta
 			var gap = position.distance_to(player.position)
-			position = position.move_toward(player.position, clamp(gap / speed, CHASE_SPEED * delta, CHASE_MAX * delta))
-			$AnimatedSprite2D.play("walk")  # Play walking animation
+			match phase():
+				"windup":
+					lunge_dir = position.direction_to(player.position)
+				"lunge":
+					position += lunge_dir * LUNGE_SPEED * delta
+				"tired":
+					position = position.move_toward(player.position, CHASE_SPEED * 0.5 * delta)
+				_:
+					position = position.move_toward(player.position, clamp(gap / speed, CHASE_SPEED * delta, CHASE_MAX * delta))
+			$AnimatedSprite2D.play("idle" if phase() == "windup" else "walk")
 			
 			# Flip the sprite based on the direction of movement
 			if (player.position.x - position.x) < 0:
@@ -66,6 +101,7 @@ func _on_detection_area_body_entered(body):
 	if is_alive:
 		player = body
 		player_chase = true
+		chase_clock = 0.0
 
 
 # Called when a body exits the detection area, stops chasing the player
@@ -73,6 +109,8 @@ func _on_detection_area_body_exited(body):
 	if is_alive and body.has_method("player"):
 		path.push_front(body.global_position)
 		patrol_speed = SEARCH_SPEED
+		var heading: Vector2 = body.move_vector.normalized()
+		lost_player.emit(body.global_position, heading if heading != Vector2.ZERO else global_position.direction_to(body.global_position))
 	if is_alive:
 		player = null
 		player_chase = false
