@@ -74,23 +74,31 @@ static func checkpoints(floor: Dictionary, count: int, rng: RandomNumberGenerato
 				links[owner[c + d]][owner[c]] = true
 	return {"sites": sites, "links": links}
 
-static func corridors(floor: Dictionary, made: Dictionary, extra: int) -> Dictionary:
+static func corridors(floor: Dictionary, made: Dictionary, extra: int, rng: RandomNumberGenerator) -> Dictionary:
 	var sites: Array = made.sites
+	var noise := FastNoiseLite.new()
+	noise.seed = rng.randi()
+	noise.frequency = 0.12
 	var routes := []
 	for a in sites.size():
 		var from := {sites[a]: sites[a]}
-		var todo := [sites[a]]
-		var at := 0
-		var dirs := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-		while at < todo.size():
-			if at % 3 == 0:
-				dirs.shuffle()
-			for d in dirs:
-				var n: Vector2i = todo[at] + d
-				if floor.has(n) and not from.has(n):
-					from[n] = todo[at]
-					todo.append(n)
-			at += 1
+		var dist := {sites[a]: 0}
+		var buckets := [[sites[a]]]
+		var d := 0
+		while d < buckets.size():
+			for c in buckets[d]:
+				if dist[c] != d:
+					continue
+				for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var n: Vector2i = c + step
+					var cost: int = d + 1 + int(12.0 * clamp(noise.get_noise_2d(n.x, n.y) + 0.5, 0.0, 1.0))
+					if floor.has(n) and cost < dist.get(n, 1 << 30):
+						dist[n] = cost
+						from[n] = c
+						while buckets.size() <= cost:
+							buckets.append([])
+						buckets[cost].append(n)
+			d += 1
 		for b in made.links[a]:
 			if a < b:
 				var cells := [sites[b]]
@@ -126,8 +134,10 @@ static func corridors(floor: Dictionary, made: Dictionary, extra: int) -> Dictio
 			links[r[2]][r[1]] = true
 	var out := {}
 	for c in kept:
-		for d in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
-			out[c + d] = true
+		var reach := 1 + int(noise.get_noise_2d(c.x * 2.0 + 500.0, c.y * 2.0) > -0.1) + int(noise.get_noise_2d(c.x * 2.0 + 500.0, c.y * 2.0) > 0.35)
+		for dy in range(-(reach / 2), reach - reach / 2 + 1):
+			for dx in range(-(reach / 2), reach - reach / 2 + 1):
+				out[c + Vector2i(dx, dy)] = true
 	for s in sites:
 		for dy in range(-1, 3):
 			for dx in range(-1, 3):
