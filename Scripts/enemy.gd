@@ -37,6 +37,9 @@ signal stop_snail
 signal start_snail
 signal lost_player(seen_at, heading)
 
+func _ready() -> void:
+	$PointLight2D.visible = false
+
 func vision() -> float:
 	return $detection_area/PlayerExit.shape.radius * $detection_area/PlayerExit.global_scale.x
 
@@ -58,6 +61,7 @@ func _physics_process(delta):
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
 	if is_alive:
+		$CollisionShape2D.disabled = phase() == "frozen"
 		if phase() == "frozen":
 			$AnimatedSprite2D.play("idle")
 		elif player_chase:

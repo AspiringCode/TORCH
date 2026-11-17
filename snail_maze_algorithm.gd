@@ -28,6 +28,7 @@ var overlay = preload("res://bob_debug_overlay.gd").new()
 var hud = preload("res://bob_hud.gd").new()
 var minimap = preload("res://bob_minimap.gd").new()
 var field = preload("res://bob_field.gd").new()
+var ring = preload("res://bob_ring.gd").new()
 var sighting := Vector2.ZERO
 var sight_heading := Vector2.ZERO
 var sight_at := -1.0
@@ -49,7 +50,11 @@ func _ready() -> void:
 	layer.add_child(overlay)
 	field.bob = enemy
 	field.player = player
-	layer.add_child(field)
+	field.z_index = 5
+	field.top_level = true
+	get_parent().add_child.call_deferred(field)
+	ring.bob = enemy
+	layer.add_child(ring)
 	enemy.lost_player.connect(on_lost_player)
 	add_child(layer)
 	var map_layer = CanvasLayer.new()
@@ -380,7 +385,7 @@ func build_cave() -> Dictionary:
 	var floor = Cave.generate(w, h, rng)
 	var nodes = global.landmark_list + global.intersection_list
 	var made = Cave.checkpoints(floor, nodes.size(), rng)
-	var thin = Cave.corridors(floor, made, 9)
+	var thin = Cave.corridors(floor, made, 9, rng)
 	floor = thin.floor
 	made.links = thin.links
 	tiles.clear()
