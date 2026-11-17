@@ -44,6 +44,27 @@ var step := AudioStreamPlayer2D.new()
 var stride := 0.0
 var stood := Vector2.ZERO
 
+const LOOK = {"stalk": Color.WHITE, "lurk": Color(0.75, 0.6, 1.0), "rest": Color(0.65, 0.75, 0.65)}
+const STEP = {"stalk": [22.0, 1.0], "lurk": [30.0, 0.8], "rest": [26.0, 0.9]}
+const TURN = 0.5
+var stance := "stalk"
+var pause_for := 0.0
+
+func look() -> void:
+	for body in $detection_area.get_overlapping_bodies():
+		_on_detection_area_body_entered(body)
+
+func give_up() -> void:
+	player = null
+	player_chase = false
+	lost_for = -1.0
+
+func set_stance(to: String) -> void:
+	if to != stance:
+		stance = to
+		pause_for = TURN
+		$AnimatedSprite2D.flip_h = not $AnimatedSprite2D.flip_h
+
 signal stop_snail
 signal start_snail
 signal lost_player(seen_at, heading)
@@ -71,7 +92,7 @@ func phase() -> String:
 	if Time.get_ticks_msec() / 1000.0 < frozen_until:
 		return "frozen"
 	if not player_chase:
-		return "calm"
+		return stance
 	var t = fmod(chase_clock, CHASE_TIME + WINDUP + LUNGE_TIME + TIRED)
 	if t < CHASE_TIME:
 		return "chase"
@@ -84,10 +105,11 @@ func _physics_process(delta):
 	# Play a footstep every stride, pitched up while chasing
 	stride += global_position.distance_to(stood)
 	stood = global_position
-	if stride > STRIDE:
+	if stride > (STRIDE if player_chase else STEP[stance][0]):
 		stride = 0.0
-		step.pitch_scale = 1.3 if player_chase else 1.0
+		step.pitch_scale = 1.3 if player_chase else STEP[stance][1]
 		step.play()
+	$AnimatedSprite2D.modulate = Color(1.0, 0.7, 0.7) if player_chase else LOOK[stance]
 	update_health()  # Update the enemy's health bar
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
@@ -115,7 +137,7 @@ func _physics_process(delta):
 				"lunge":
 					position += lunge_dir * LUNGE_SPEED * delta
 				"tired":
-					position = position.move_toward(player.position, CHASE_SPEED * 0.5 * delta)
+					pass
 				_:
 					position = position.move_toward(player.position, clamp(gap / speed, CHASE_SPEED * delta, CHASE_MAX * delta))
 			$AnimatedSprite2D.play("idle" if phase() == "windup" else "walk")
@@ -125,6 +147,9 @@ func _physics_process(delta):
 				$AnimatedSprite2D.flip_h = true
 			else:
 				$AnimatedSprite2D.flip_h = false
+		elif pause_for > 0.0:
+			pause_for -= delta
+			$AnimatedSprite2D.play("idle")
 		elif not path.is_empty():
 			$AnimatedSprite2D.flip_h = path[0].x < global_position.x
 			global_position = global_position.move_toward(path[0], patrol_speed * delta)
@@ -141,7 +166,7 @@ func _physics_process(delta):
 
 # Called when a body enters the detection area, starts chasing the player
 func _on_detection_area_body_entered(body):
-	if is_alive and body.has_method("player"):
+	if is_alive and body.has_method("player") and stance != "rest":
 		$PointLight2D.visible = true
 		if not player_chase:
 			global.correctPredictions += 1

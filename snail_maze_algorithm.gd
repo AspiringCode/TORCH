@@ -32,6 +32,15 @@ var ring = preload("res://bob_ring.gd").new()
 var sighting := Vector2.ZERO
 var sight_heading := Vector2.ZERO
 var sight_at := -1.0
+const NEAR = 300.0
+const MENACE_NEAR = 1.0 / 25
+const MENACE_CHASE = 1.0 / 8
+const MENACE_FADE = 1.0 / 40
+const REST_TIME = 20.0
+const PEAK_HOLD = 6.0
+var menace := 0.0
+var peak := 0.0
+var resting := 0.0
 var heard: Array = []
 var by_name = {}
 var last_visit_time: Dictionary = {}
@@ -157,6 +166,7 @@ func penaltyExploitReversal():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	global.totalPredictions = totalPredictions
+	direct(delta)
 	if player.health <= 0 and global.caught.is_empty() and not brain.pos.is_empty():
 		if not minimap.box.has_area():
 			minimap.bake()
@@ -170,7 +180,37 @@ func _process(delta: float) -> void:
 func in_snail_captive_zone():
 	print("stop_snail")
 	halt = true
-	enemy.path = []
+	if resting <= 0.0:
+		enemy.path = []
+
+func direct(delta: float) -> void:
+	if not is_instance_valid(enemy) or brain.pos.is_empty():
+		return
+	if resting > 0.0:
+		resting -= delta
+		if resting <= 0.0:
+			menace = 0.0
+			enemy.set_stance("lurk" if trust < HEDGE_BELOW else "stalk")
+			enemy.look()
+			if lastNodeVisited != null and not halt:
+				plan()
+		return
+	var near = enemy.global_position.distance_to(player.global_position) < NEAR
+	menace = clamp(menace + delta * (MENACE_CHASE if enemy.player_chase else (MENACE_NEAR if near else -MENACE_FADE)), 0.0, 1.0)
+	peak = peak + delta if menace >= 1.0 else 0.0
+	if menace >= 1.0 and (not enemy.player_chase or peak > PEAK_HOLD):
+		resting = REST_TIME
+		peak = 0.0
+		enemy.give_up()
+		var from = believed if lastNodeVisited != null else enemy.global_position
+		var far = brain.pos.keys()[0]
+		for n in brain.pos:
+			if brain.pos[n].distance_to(from) > brain.pos[far].distance_to(from):
+				far = n
+		enemy.set_stance("rest")
+		enemy.patrol_speed = enemy.PATROL_SPEED
+		enemy.path = brain.waypoints(brain.find_path(brain.nearest(enemy.global_position), far))
+		print("director: Bob rests, walking to ", far)
 
 func left_snail_captive_zone():
 	print("start_snail")
@@ -523,8 +563,13 @@ func onNodeVisited(node):
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 
 func plan():
-	if not is_instance_valid(enemy):
+	if not is_instance_valid(enemy) or resting > 0.0:
 		return
+	if trust < HEDGE_BELOW and enemy.stance == "stalk":
+		field.note = "BOB LOST YOUR TRAIL"
+		field.note_until = Time.get_ticks_msec() / 1000.0 + 3.0
+		player.sprint = 100
+	enemy.set_stance("lurk" if trust < HEDGE_BELOW else "stalk")
 	tempNodeList.clear()
 	var from = String(lastNodeVisited.name)
 	nextNodePredicted = decidePath(lastNodeVisited)

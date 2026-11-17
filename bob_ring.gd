@@ -1,6 +1,6 @@
 extends Node2D
 
-const RING = {"calm": Color(1, 1, 1, 0.35), "chase": Color(1, 0.2, 0.2, 0.8), "windup": Color(1, 0.6, 0, 1),
+const RING = {"stalk": Color(1, 1, 1, 0.35), "lurk": Color(0.7, 0.5, 1, 0.6), "rest": Color(0.6, 0.8, 0.6, 0.3), "chase": Color(1, 0.2, 0.2, 0.8), "windup": Color(1, 0.6, 0, 1),
 	"lunge": Color(1, 0, 0, 1), "tired": Color(0.5, 0.6, 1, 0.8), "frozen": Color(0, 1, 1, 0.9)}
 const LIT := 0.5
 
