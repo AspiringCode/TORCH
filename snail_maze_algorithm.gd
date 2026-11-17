@@ -27,6 +27,10 @@ var memory_path = "user://bob_memory.json"
 var overlay = preload("res://bob_debug_overlay.gd").new()
 var hud = preload("res://bob_hud.gd").new()
 var minimap = preload("res://bob_minimap.gd").new()
+var field = preload("res://bob_field.gd").new()
+var sighting := Vector2.ZERO
+var sight_heading := Vector2.ZERO
+var sight_at := -1.0
 var by_name = {}
 var last_visit_time: Dictionary = {}
 var totalPredictions = 0
@@ -43,6 +47,10 @@ func _ready() -> void:
 	layer.follow_viewport_enabled = true
 	overlay.bob = enemy
 	layer.add_child(overlay)
+	field.bob = enemy
+	field.player = player
+	layer.add_child(field)
+	enemy.lost_player.connect(on_lost_player)
 	add_child(layer)
 	var map_layer = CanvasLayer.new()
 	map_layer.layer = 11
@@ -55,6 +63,8 @@ func _ready() -> void:
 	hud.bob = enemy
 	hud.player = player
 	hud.music = get_node_or_null("../AudioStreamPlayer2D")
+	hud.field = field
+	hud.map_toggle = minimap.toggle.bind("explored")
 	add_child(hud)
 
 signal prediction(node, tempNodeList)
@@ -302,7 +312,15 @@ func _on_data_ready():
 			base[String(n.name)][String(e[0].name)] = e[1]
 	brain.set_graph(base, positions)
 	hud.checkpoints = positions
+	hud.links = brain.links
+	hud.fill()
 	build_corridors()
+	var tiles = get_node_or_null("../TileMap")
+	if tiles:
+		field.scatter(tiles.get_used_cells_by_id(0, 13).map(func(c): return tiles.to_global(tiles.map_to_local(c))))
+	if has_node("../desert house/CollisionShape2D"):
+		field.exit = get_node("../desert house/CollisionShape2D").global_position
+		minimap.exit = field.exit
 	if FileAccess.file_exists(memory_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
 		if saved is Dictionary:
@@ -447,8 +465,22 @@ func build_corridors() -> void:
 					traced += 1
 	print("INFO: corridors traced for ", traced, " of ", edges, " edges from ", cells.size(), " path tiles")
 
+func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
+	sighting = seen_at
+	sight_heading = heading
+	sight_at = Time.get_ticks_msec() / 1000.0
+	if lastNodeVisited == null:
+		return
+	var from = String(lastNodeVisited.name)
+	var best = from
+	for n in brain.links[from]:
+		if heading.dot(seen_at.direction_to(brain.pos[n])) > heading.dot(seen_at.direction_to(brain.pos[best])):
+			best = n
+	enemy.path = [seen_at, brain.pos[best]]
+
 func onNodeVisited(node):
 	var redundant = false
+	minimap.reveal(String(node.name))
 	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
 		var options = brain.prior[String(lastNodeVisited.name)]
 		var surprised = brain.mean(String(lastNodeVisited.name), String(node.name), came_from) < SURPRISE / options.size()
@@ -568,10 +600,11 @@ const MAX_DRIFT = 4.0
 const OVERDUE = 1.5
 
 func predictedPlayerPos() -> Vector2:
-	var stale = Time.get_ticks_msec() / 1000.0 - last_news
+	var seen = sight_at > last_news
+	var stale = Time.get_ticks_msec() / 1000.0 - (sight_at if seen else last_news)
 	var sigma = AIM_NOISE + NOISE_GROWTH * stale
-	var drift = est_velocity * (min(stale, MAX_DRIFT) + LOOKAHEAD)
-	return lastNodeVisited.global_position + drift + Vector2(randfn(0.0, sigma), randfn(0.0, sigma))
+	var drift = (sight_heading * est_speed if seen else est_velocity) * (min(stale, MAX_DRIFT) + LOOKAHEAD)
+	return (sighting if seen else lastNodeVisited.global_position) + drift + Vector2(randfn(0.0, sigma), randfn(0.0, sigma))
 
 func playerVectorWeightage(nodeList: Array) -> Array:
 	var bob = enemy.global_position
