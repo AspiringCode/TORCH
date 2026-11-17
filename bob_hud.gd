@@ -5,6 +5,13 @@ const ARRIVE := 14.0
 const LEAVE := 40.0
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE"}
+const SPRITES = "res://buttons/kenney_onscreen-controls/Sprites/%s%02d.png"
+const ITEM_BUTTONS = {
+	"STUN": [26, Color.YELLOW, Vector2(-560, -230)],
+	"BOOST": [47, Color.LIME, Vector2(-545, -400)],
+	"FREEZE": [46, Color.CYAN, Vector2(-380, -520)],
+}
+const KEY_SIZE := 139.0
 
 var bob: Node2D
 var player: Node2D
@@ -55,32 +62,31 @@ func _ready() -> void:
 	box.add_child(grid)
 	box.add_child(_label("CHECKPOINTS   0 IS UP   90 IS RIGHT", 20))
 	tree.hide_root = true
-	tree.custom_minimum_size = Vector2(520, 560)
+	tree.custom_minimum_size = Vector2(520, 880)
+	tree.add_theme_constant_override("v_separation", 0)
 	tree.add_theme_font_override("font", FONT)
-	tree.add_theme_font_size_override("font_size", 24)
-	tree.item_selected.connect(_open_row)
+	tree.add_theme_font_size_override("font_size", 18)
+	tree.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(tree)
 	panel.add_child(box)
 	panel.position = Vector2(150, 24)
 	panel.visible = false
 	add_child(panel)
-	var side := VBoxContainer.new()
-	side.position = Vector2(8, 96)
-	side.add_child(_button("TABLE", func(): panel.visible = not panel.visible))
-	side.add_child(_button("MAP", func(): map_toggle.call()))
-	add_child(side)
-	var items := VBoxContainer.new()
-	items.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	items.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	var row := HBoxContainer.new()
-	for key in ITEM_KEYS:
-		item_buttons[ITEM_KEYS[key]] = _button("", func(): field.use(ITEM_KEYS[key]))
-		row.add_child(item_buttons[ITEM_KEYS[key]])
-	items.add_child(row)
+	add_child(_touch(31, Vector2(8, 96), 80.0, "TABLE", func(): panel.visible = not panel.visible)[0])
+	add_child(_touch(28, Vector2(8, 210), 80.0, "MAP", func(): map_toggle.call())[0])
+	var corner := Control.new()
+	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	add_child(corner)
+	for kind in ITEM_BUTTONS:
+		var spec: Array = ITEM_BUTTONS[kind]
+		item_buttons[kind] = _touch(spec[0], spec[2], KEY_SIZE, kind, func(): field.use(kind))
+		item_buttons[kind][0].modulate = spec[1]
+		corner.add_child(item_buttons[kind][0])
 	item_note = _label("")
-	item_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	items.add_child(item_note)
-	add_child(items)
+	item_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	item_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	item_note.position.y = 24
+	add_child(item_note)
 
 	glow.set_anchors_preset(Control.PRESET_FULL_RECT)
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -117,15 +123,18 @@ func _label(text: String, size := 28) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	return l
 
-func _button(text: String, pressed: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(130, 56)
-	b.add_theme_font_override("font", FONT)
-	b.add_theme_font_size_override("font_size", 24)
+func _touch(icon: int, at: Vector2, size: float, text: String, pressed: Callable) -> Array:
+	var b := TouchScreenButton.new()
+	b.texture_normal = load(SPRITES % ["transparent-dark/transparentDark", icon])
+	b.texture_pressed = load(SPRITES % ["line-light/lineLight", icon])
+	b.position = at
+	b.scale = Vector2.ONE * size / b.texture_normal.get_width()
 	b.pressed.connect(pressed)
-	return b
+	var caption := _label(text, 24)
+	caption.scale = Vector2.ONE / b.scale.x
+	caption.position = Vector2(0, b.texture_normal.get_height() - 6)
+	b.add_child(caption)
+	return [b, caption]
 
 func fill() -> void:
 	tree.clear()
@@ -141,10 +150,17 @@ func fill() -> void:
 			to.set_text(0, "%s   %s" % [pretty(m), bearing(checkpoints[m] - checkpoints[n])])
 			to.set_selectable(0, false)
 
-func _open_row() -> void:
-	var row := tree.get_selected()
-	row.collapsed = not row.collapsed
-	row.deselect(0)
+func open_row(row: TreeItem) -> void:
+	var opening := row.collapsed
+	for other in tree.get_root().get_children():
+		other.collapsed = true
+	row.collapsed = not opening
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and panel.visible and tree.get_global_rect().has_point(event.position):
+		var row := tree.get_item_at_position(event.position - tree.global_position)
+		if row != null and row.get_parent() == tree.get_root():
+			open_row(row)
 
 static func bearing(v: Vector2) -> String:
 	var deg := posmod(roundi(rad_to_deg(atan2(v.x, -v.y))), 360)
@@ -159,8 +175,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	for kind in item_buttons:
-		item_buttons[kind].text = "%s %d" % [kind, field.held[kind]]
-		item_buttons[kind].modulate.a = 1.0 if field.held[kind] > 0 else 0.4
+		item_buttons[kind][1].text = "%s %d" % [kind, field.held[kind]]
+		item_buttons[kind][0].modulate.a = 1.0 if field.held[kind] > 0 else 0.35
 	item_note.text = field.note if Time.get_ticks_msec() / 1000.0 < field.note_until else ""
 	if not is_instance_valid(bob):
 		_danger(INF, _delta)
