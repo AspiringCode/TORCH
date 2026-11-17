@@ -30,3 +30,25 @@ var hint = ""
 var hint_until = 0.0
 var caught = {}
 var map = 1
+
+const SAVE = "user://bob_save.json"
+var testing = false
+var loadout = {}
+var campfire_visits = 0
+var last_run = ""
+
+func _ready() -> void:
+	if FileAccess.file_exists(SAVE):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+		if saved is Dictionary:
+			player_coins = int(saved.get("coins", 0))
+			campfire_visits = int(saved.get("visits", 0))
+
+func save_progress() -> void:
+	if not testing:
+		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits}))
+
+func bank(lit: int, won: bool) -> void:
+	player_coins += lit + (5 if won else 0)
+	last_run = ("You got out.  " if won else "He caught you.  ") + "%d pillars lit,  %d coins earned." % [lit, lit + (5 if won else 0)]
+	save_progress()

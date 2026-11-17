@@ -27,5 +27,6 @@ func _process(_delta):
 				global.hint = "THE WAY OUT NEEDS %d MORE LIT PILLARS" % missing
 				global.hint_until = Time.get_ticks_msec() / 1000.0 + 3.0
 				return
+			global.bank(pillars.filter(func(p): return p.get("lit") == true).size(), true)
 			get_tree().change_scene_to_file("res://win_game!!.tscn")
 			
