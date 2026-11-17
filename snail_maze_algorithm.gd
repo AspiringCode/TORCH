@@ -41,6 +41,8 @@ const PEAK_HOLD = 6.0
 var menace := 0.0
 var peak := 0.0
 var resting := 0.0
+var met := false
+var fake := false
 var heard: Array = []
 var by_name = {}
 var last_visit_time: Dictionary = {}
@@ -61,6 +63,8 @@ func _ready() -> void:
 	layer.add_child(overlay)
 	field.bob = enemy
 	field.player = player
+	field.ring = ring
+	field.decoy = decoy
 	field.z_index = 5
 	field.top_level = true
 	get_parent().add_child.call_deferred(field)
@@ -170,6 +174,7 @@ func _process(delta: float) -> void:
 	if player.health <= 0 and global.caught.is_empty() and not brain.pos.is_empty():
 		if not minimap.box.has_area():
 			minimap.bake()
+		global.bank(global.intersection_list.filter(func(p): return p.lit).size(), false)
 		global.caught = {"paths": minimap.paths, "area": minimap.paths_area, "box": minimap.box,
 			"names": heard.map(minimap.short), "heard": heard.map(func(n): return brain.pos[n]),
 			"expected": overlay.guess.map(func(p): return minimap.short(brain.pos.find_key(p))), "guess": overlay.guess.duplicate(),
@@ -195,6 +200,12 @@ func direct(delta: float) -> void:
 			if lastNodeVisited != null and not halt:
 				plan()
 		return
+	if enemy.player_chase and not met:
+		met = true
+		var habit = brain.strongest(1)
+		if not habit.is_empty():
+			field.note = "BOB   YOU ALWAYS GO FROM %s TO %s" % [hud.pretty(habit[0][0]), hud.pretty(habit[0][1])]
+			field.note_until = Time.get_ticks_msec() / 1000.0 + 4.0
 	var near = enemy.global_position.distance_to(player.global_position) < NEAR
 	menace = clamp(menace + delta * (MENACE_CHASE if enemy.player_chase else (MENACE_NEAR if near else -MENACE_FADE)), 0.0, 1.0)
 	peak = peak + delta if menace >= 1.0 else 0.0
@@ -372,6 +383,9 @@ func _on_data_ready():
 	var tiles = get_node_or_null("../TileMap")
 	if tiles:
 		field.scatter(tiles.get_used_cells_by_id(0, 13).map(func(c): return tiles.to_global(tiles.map_to_local(c))))
+	for kind in global.loadout:
+		field.held[kind] += global.loadout[kind]
+	global.loadout = {}
 	if has_node("../desert house/CollisionShape2D"):
 		field.exit = get_node("../desert house/CollisionShape2D").global_position
 		minimap.exit = field.exit
@@ -532,9 +546,21 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 			best = n
 	enemy.path = [seen_at, brain.pos[best]]
 
+func decoy() -> bool:
+	var picks = by_name.values().filter(func(n):
+		var gap = n.global_position.distance_to(player.global_position)
+		return gap > 300.0 and gap < 900.0)
+	if picks.is_empty():
+		return false
+	fake = true
+	onNodeVisited(picks.pick_random())
+	fake = false
+	return true
+
 func onNodeVisited(node):
 	var redundant = false
-	minimap.reveal(String(node.name))
+	if not fake:
+		minimap.reveal(String(node.name))
 	heard = (heard + [String(node.name)]).slice(-3)
 	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
 		var options = brain.prior[String(lastNodeVisited.name)]
@@ -542,7 +568,7 @@ func onNodeVisited(node):
 		trust = lerp(trust, 0.0 if surprised else 1.0, 0.3)
 		for to in brain.prior[String(lastNodeVisited.name)]:
 			brain.observe(String(lastNodeVisited.name), to, 1.0 if to == String(node.name) else 0.0, came_from)
-		if memory_path != "":
+		if memory_path != "" and not fake:
 			FileAccess.open(memory_path, FileAccess.WRITE).store_string(JSON.stringify(brain.posterior))
 
 	var prev_feats = _features_for_origin(lastNodeVisited)
