@@ -73,3 +73,63 @@ static func checkpoints(floor: Dictionary, count: int, rng: RandomNumberGenerato
 				links[owner[c]][owner[c + d]] = true
 				links[owner[c + d]][owner[c]] = true
 	return {"sites": sites, "links": links}
+
+static func corridors(floor: Dictionary, made: Dictionary, extra: int) -> Dictionary:
+	var sites: Array = made.sites
+	var routes := []
+	for a in sites.size():
+		var from := {sites[a]: sites[a]}
+		var todo := [sites[a]]
+		var at := 0
+		var dirs := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+		while at < todo.size():
+			if at % 3 == 0:
+				dirs.shuffle()
+			for d in dirs:
+				var n: Vector2i = todo[at] + d
+				if floor.has(n) and not from.has(n):
+					from[n] = todo[at]
+					todo.append(n)
+			at += 1
+		for b in made.links[a]:
+			if a < b:
+				var cells := [sites[b]]
+				while cells[-1] != sites[a]:
+					cells.append(from[cells[-1]])
+				routes.append([cells.size(), a, b, cells])
+	routes.sort_custom(func(x, y): return x[0] < y[0])
+	var group := range(sites.size())
+	var links := {}
+	for i in sites.size():
+		links[i] = {}
+	var kept := {}
+	var spare := []
+	for r in routes:
+		if group[r[1]] == group[r[2]]:
+			spare.append(r)
+			continue
+		var old = group[r[2]]
+		for i in group.size():
+			if group[i] == old:
+				group[i] = group[r[1]]
+		spare.append(null)
+		for c in r[3]:
+			kept[c] = true
+		links[r[1]][r[2]] = true
+		links[r[2]][r[1]] = true
+	for r in spare:
+		if r != null and extra > 0:
+			extra -= 1
+			for c in r[3]:
+				kept[c] = true
+			links[r[1]][r[2]] = true
+			links[r[2]][r[1]] = true
+	var out := {}
+	for c in kept:
+		for d in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+			out[c + d] = true
+	for s in sites:
+		for dy in range(-1, 3):
+			for dx in range(-1, 3):
+				out[s + Vector2i(dx, dy)] = true
+	return {"floor": out, "links": links}

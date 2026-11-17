@@ -328,36 +328,60 @@ func build_cave() -> Dictionary:
 	var logger = get_node_or_null("../DataLogger")
 	if logger and prediction.is_connected(logger.featureCompilation):
 		prediction.disconnect(logger.featureCompilation)
-	for extra in ["skeleton", "Orc", "Golem", "Hobgoblin", "goblin", "slime", "devil", "desert house"]:
+	for extra in ["skeleton", "Orc", "Golem", "Hobgoblin", "goblin", "slime", "devil"]:
 		if has_node("../" + extra):
 			get_node("../" + extra).queue_free()
-	var count = {}
+	var count = [{}, {}]
 	var box = Rect2i(tiles.get_used_cells_by_id(0, 13)[0], Vector2i.ONE)
-	for c in tiles.get_used_cells(0):
-		var key = [tiles.get_cell_source_id(0, c), tiles.get_cell_atlas_coords(0, c)]
-		if key[0] == 13:
-			box = box.expand(c)
-		elif tiles.get_cell_tile_data(0, c).get_collision_polygons_count(0) == 0:
-			continue
-		count[key] = count.get(key, 0) + 1
-	var path_tile = null
-	var wall_tile = null
-	for key in count:
-		if key[0] == 13 and (path_tile == null or count[key] > count[path_tile]):
-			path_tile = key
-		if key[0] != 13 and (wall_tile == null or count[key] > count[wall_tile]):
-			wall_tile = key
+	for layer in 2:
+		for c in tiles.get_used_cells(layer):
+			var key = [tiles.get_cell_source_id(layer, c), tiles.get_cell_atlas_coords(layer, c)]
+			if layer == 0 and key[0] == 13:
+				box = box.expand(c)
+			else:
+				count[layer][key] = count[layer].get(key, 0) + 1
+	var grass = []
+	var grass_odds = PackedFloat32Array()
+	for key in count[0]:
+		if count[0][key] > 500 and tiles.tile_set.get_source(key[0]).get_tile_data(key[1], 0).get_collision_polygons_count(0) > 0:
+			grass.append(key)
+			grass_odds.append(count[0][key])
+	var growth = []
+	var growth_odds = PackedFloat32Array()
+	var litter = []
+	for key in count[1]:
+		if count[1][key] > 90:
+			growth.append(key)
+			growth_odds.append(count[1][key])
+			if tiles.tile_set.get_source(key[0]).get_tile_data(key[1], 0).get_collision_polygons_count(0) == 0:
+				litter.append(key)
+	var density = float(tiles.get_used_cells(1).size()) / max(1, tiles.get_used_cells(0).size() - tiles.get_used_cells_by_id(0, 13).size())
 	var w = min(box.size.x, 120)
 	var h = min(box.size.y, 80)
 	var rng = RandomNumberGenerator.new()
 	var floor = Cave.generate(w, h, rng)
 	var nodes = global.landmark_list + global.intersection_list
 	var made = Cave.checkpoints(floor, nodes.size(), rng)
+	var thin = Cave.corridors(floor, made, 9)
+	floor = thin.floor
+	made.links = thin.links
 	tiles.clear()
+	var path_cells = []
 	for y in range(-20, h + 20):
 		for x in range(-20, w + 20):
-			var tile = path_tile if floor.has(Vector2i(x, y)) else wall_tile
-			tiles.set_cell(0, box.position + Vector2i(x, y), tile[0], tile[1])
+			var c = box.position + Vector2i(x, y)
+			if floor.has(Vector2i(x, y)):
+				path_cells.append(c)
+				if not litter.is_empty() and rng.randf() < 0.015:
+					var loose = litter[rng.randi() % litter.size()]
+					tiles.set_cell(1, c, loose[0], loose[1])
+				continue
+			var tile = grass[rng.rand_weighted(grass_odds)]
+			tiles.set_cell(0, c, tile[0], tile[1])
+			if rng.randf() < density:
+				tile = growth[rng.rand_weighted(growth_odds)]
+				tiles.set_cell(1, c, tile[0], tile[1])
+	tiles.set_cells_terrain_connect(0, path_cells, 0, 0)
 	var order = range(nodes.size())
 	order.sort_custom(func(a, b): return made.links[a].size() < made.links[b].size())
 	var node_of = {}
@@ -369,10 +393,15 @@ func build_cave() -> Dictionary:
 		table[node_of[i]] = made.links[i].keys().map(func(j): return [node_of[j], 1.0 / made.links[i].size()])
 	player.global_position = nodes[0].global_position
 	enemy.global_position = nodes[0].global_position
+	var goal = nodes[0]
 	for n in nodes:
 		if n.global_position.distance_to(player.global_position) > enemy.global_position.distance_to(player.global_position):
 			enemy.global_position = n.global_position
-	print("INFO: cave of ", floor.size(), " floor tiles, ", w, "x", h, ", wall tile ", wall_tile, " x", count[wall_tile])
+		if n in global.landmark_list and n.global_position.distance_to(player.global_position) > goal.global_position.distance_to(player.global_position):
+			goal = n
+	var door = get_node("../desert house/CollisionShape2D")
+	get_node("../desert house").global_position += goal.global_position - door.global_position
+	print("INFO: cave of ", floor.size(), " floor tiles, ", w, "x", h, ", ", grass.size(), " grass tiles, ", growth.size(), " kinds of growth, exit at ", goal.name)
 	return table
 
 const MAX_DETOUR = 3.0
@@ -413,7 +442,7 @@ func build_corridors() -> void:
 					points.append(tiles.to_global(tiles.map_to_local(c)))
 					walked += points[-2].distance_to(points[-1])
 				points.append(brain.pos[b])
-				if points.size() > 2 and walked <= MAX_DETOUR * brain.pos[a].distance_to(brain.pos[b]):
+				if points.size() > 2 and (global.map == 2 or walked <= MAX_DETOUR * brain.pos[a].distance_to(brain.pos[b])):
 					brain.set_corridor(a, b, points)
 					traced += 1
 	print("INFO: corridors traced for ", traced, " of ", edges, " edges from ", cells.size(), " path tiles")
