@@ -15,6 +15,10 @@ var pickups: Array = []
 var held := {"STUN": 0, "BOOST": 0, "FREEZE": 0}
 var note := ""
 var note_until := 0.0
+const TRAIL_STEP := 20.0
+const TRAIL_LIFE := 60.0
+var trail: Array = []
+var clock := 0.0
 
 func scatter(spots: Array) -> void:
 	pickups.clear()
@@ -47,7 +51,12 @@ func use(kind: String) -> void:
 		note = "SPEED BOOST"
 	held[kind] -= 1
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	clock += delta
+	if is_instance_valid(bob) and (trail.is_empty() or trail[-1][0].distance_to(bob.global_position) > TRAIL_STEP):
+		trail.append([bob.global_position, clock])
+	while not trail.is_empty() and clock - trail[0][1] > TRAIL_LIFE:
+		trail.pop_front()
 	for i in range(pickups.size() - 1, -1, -1):
 		if pickups[i][0].distance_to(player.global_position) < PICKUP:
 			held[pickups[i][1]] += 1
@@ -58,6 +67,8 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 200.0)
+	for drop in trail:
+		draw_circle(drop[0], 3.0, Color(0.5, 1.0, 0.6, 0.6 * (1.0 - (clock - drop[1]) / TRAIL_LIFE)))
 	if exit != null:
 		draw_arc(exit, 9.0 + 3.0 * pulse, 0.0, TAU, 24, Color.GOLD, 2.0)
 		draw_circle(exit, 3.0, Color.GOLD)

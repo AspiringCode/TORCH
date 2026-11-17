@@ -5,6 +5,7 @@ extends CanvasLayer
 func _ready():
 	if global.transport % 2 != 0:
 		$play_again/Label2.text = "Restart"
+	add_child(preload("res://bob_caught.gd").new())
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):

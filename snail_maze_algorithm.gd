@@ -32,6 +32,7 @@ var ring = preload("res://bob_ring.gd").new()
 var sighting := Vector2.ZERO
 var sight_heading := Vector2.ZERO
 var sight_at := -1.0
+var heard: Array = []
 var by_name = {}
 var last_visit_time: Dictionary = {}
 var totalPredictions = 0
@@ -44,6 +45,7 @@ func _ready() -> void:
 	enemy.connect("stop_snail", Callable(self, "in_snail_captive_zone"))
 	enemy.connect("start_snail", Callable(self, "left_snail_captive_zone"))
 	call_deferred("_on_data_ready")
+	global.caught = {}
 	var layer = CanvasLayer.new()
 	layer.follow_viewport_enabled = true
 	overlay.bob = enemy
@@ -155,6 +157,13 @@ func penaltyExploitReversal():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	global.totalPredictions = totalPredictions
+	if player.health <= 0 and global.caught.is_empty() and not brain.pos.is_empty():
+		if not minimap.box.has_area():
+			minimap.bake()
+		global.caught = {"paths": minimap.paths, "area": minimap.paths_area, "box": minimap.box,
+			"names": heard.map(minimap.short), "heard": heard.map(func(n): return brain.pos[n]),
+			"expected": overlay.guess.map(func(p): return minimap.short(brain.pos.find_key(p))), "guess": overlay.guess.duplicate(),
+			"bob": enemy.global_position if is_instance_valid(enemy) else player.global_position, "player": player.global_position}
 	if not halt and lastNodeVisited != null and Time.get_ticks_msec() / 1000.0 > overdue_at:
 		plan()
 
@@ -486,6 +495,7 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 func onNodeVisited(node):
 	var redundant = false
 	minimap.reveal(String(node.name))
+	heard = (heard + [String(node.name)]).slice(-3)
 	if lastNodeVisited != null and brain.prior[String(lastNodeVisited.name)].has(String(node.name)):
 		var options = brain.prior[String(lastNodeVisited.name)]
 		var surprised = brain.mean(String(lastNodeVisited.name), String(node.name), came_from) < SURPRISE / options.size()

@@ -177,7 +177,8 @@ func _process(_delta: float) -> void:
 	for kind in item_buttons:
 		item_buttons[kind][1].text = "%s %d" % [kind, field.held[kind]]
 		item_buttons[kind][0].modulate.a = 1.0 if field.held[kind] > 0 else 0.35
-	item_note.text = field.note if Time.get_ticks_msec() / 1000.0 < field.note_until else ""
+	var now_s := Time.get_ticks_msec() / 1000.0
+	item_note.text = field.note if now_s < field.note_until else (global.hint if now_s < global.hint_until else "")
 	if not is_instance_valid(bob):
 		_danger(INF, _delta)
 		return

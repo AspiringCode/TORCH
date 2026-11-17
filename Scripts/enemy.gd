@@ -37,12 +37,32 @@ var lost_for := -1.0
 var last_seen := Vector2.ZERO
 var last_heading := Vector2.ZERO
 
+# Footstep audio synthesis and stride tracking
+const HEARD_FROM = 420.0
+const STRIDE = 22.0
+var step := AudioStreamPlayer2D.new()
+var stride := 0.0
+var stood := Vector2.ZERO
+
 signal stop_snail
 signal start_snail
 signal lost_player(seen_at, heading)
 
 func _ready() -> void:
 	$PointLight2D.visible = false
+	var wav := AudioStreamWAV.new()
+	# Synthesize a short procedural thud WAV for Bob's footsteps
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	var data := PackedByteArray()
+	data.resize(2200 * 2)
+	for i in 2200:
+		var t := i / 2200.0
+		data.encode_s16(i * 2, int(32767 * (0.8 * sin(i * 0.043 * (1.0 - 0.5 * t)) + 0.1 * randf_range(-1, 1)) * (1.0 - t) * (1.0 - t)))
+	wav.data = data
+	step.stream = wav
+	step.max_distance = HEARD_FROM
+	add_child(step)
 
 func vision() -> float:
 	return $detection_area/PlayerExit.shape.radius * $detection_area/PlayerExit.global_scale.x
@@ -61,6 +81,13 @@ func phase() -> String:
 
 # Called every frame, handles movement, animations, and checks for health and damage
 func _physics_process(delta):
+	# Play a footstep every stride, pitched up while chasing
+	stride += global_position.distance_to(stood)
+	stood = global_position
+	if stride > STRIDE:
+		stride = 0.0
+		step.pitch_scale = 1.3 if player_chase else 1.0
+		step.play()
 	update_health()  # Update the enemy's health bar
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
