@@ -4,12 +4,15 @@ const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
 const ARRIVE := 14.0
 const LEAVE := 40.0
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE"}
+const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE", KEY_A: "LENS", KEY_S: "DECOY", KEY_D: "CLOAK"}
 const SPRITES = "res://buttons/kenney_onscreen-controls/Sprites/%s%02d.png"
 const ITEM_BUTTONS = {
 	"STUN": [26, Color.YELLOW, Vector2(-560, -230)],
 	"BOOST": [47, Color.LIME, Vector2(-545, -400)],
 	"FREEZE": [46, Color.CYAN, Vector2(-380, -520)],
+	"LENS": [30, Color.WHITE, Vector2(-730, -200)],
+	"DECOY": [15, Color.ORANGE, Vector2(-715, -370)],
+	"CLOAK": [45, Color.MAGENTA, Vector2(-560, -570)],
 }
 const KEY_SIZE := 139.0
 
@@ -176,7 +179,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	for kind in item_buttons:
 		item_buttons[kind][1].text = "%s %d" % [kind, field.held[kind]]
-		item_buttons[kind][0].modulate.a = 1.0 if field.held[kind] > 0 else 0.35
+		item_buttons[kind][0].visible = field.held[kind] > 0
 	var now_s := Time.get_ticks_msec() / 1000.0
 	item_note.text = field.note if now_s < field.note_until else (global.hint if now_s < global.hint_until else "")
 	if not is_instance_valid(bob):

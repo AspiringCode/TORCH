@@ -49,6 +49,7 @@ const STEP = {"stalk": [22.0, 1.0], "lurk": [30.0, 0.8], "rest": [26.0, 0.9]}
 const TURN = 0.5
 var stance := "stalk"
 var pause_for := 0.0
+var blind_until := 0.0
 
 func look() -> void:
 	for body in $detection_area.get_overlapping_bodies():
@@ -114,6 +115,9 @@ func _physics_process(delta):
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
 	if is_alive:
+		if blind_until > 0.0 and Time.get_ticks_msec() / 1000.0 >= blind_until:
+			blind_until = 0.0
+			look()
 		if lost_for >= 0.0:
 			lost_for += delta
 			if lost_for > GRACE:
@@ -166,7 +170,7 @@ func _physics_process(delta):
 
 # Called when a body enters the detection area, starts chasing the player
 func _on_detection_area_body_entered(body):
-	if is_alive and body.has_method("player") and stance != "rest":
+	if is_alive and body.has_method("player") and stance != "rest" and Time.get_ticks_msec() / 1000.0 >= blind_until:
 		$PointLight2D.visible = true
 		if not player_chase:
 			global.correctPredictions += 1

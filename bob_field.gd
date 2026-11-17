@@ -1,7 +1,7 @@
 extends Node2D
 
-const COLORS = {"STUN": Color.YELLOW, "BOOST": Color.LIME, "FREEZE": Color.CYAN}
-const SCATTER = {"STUN": 4, "BOOST": 4, "FREEZE": 2}
+const COLORS = {"STUN": Color.YELLOW, "BOOST": Color.LIME, "FREEZE": Color.CYAN, "LENS": Color.WHITE, "DECOY": Color.ORANGE, "CLOAK": Color.MAGENTA}
+const SCATTER = {"STUN": 4, "BOOST": 4, "FREEZE": 2, "LENS": 2, "DECOY": 2, "CLOAK": 2}
 const PICKUP := 14.0
 const STUN_RANGE := 220.0
 const STUN_TIME := 4.0
@@ -12,7 +12,11 @@ var bob: Node2D
 var player: Node2D
 var exit = null
 var pickups: Array = []
-var held := {"STUN": 0, "BOOST": 0, "FREEZE": 0}
+var held := {"STUN": 0, "BOOST": 0, "FREEZE": 0, "LENS": 0, "DECOY": 0, "CLOAK": 0}
+const LENS_TIME := 5.0
+const CLOAK_TIME := 5.0
+var ring
+var decoy: Callable
 var note := ""
 var note_until := 0.0
 const TRAIL_STEP := 20.0
@@ -46,6 +50,18 @@ func use(kind: String) -> void:
 	elif kind == "FREEZE":
 		bob.frozen_until = max(bob.frozen_until, now + FREEZE_TIME)
 		note = "BOB FROZEN"
+	elif kind == "LENS":
+		ring.reveal_until = now + LENS_TIME
+		note = "YOU SEE HIM"
+	elif kind == "DECOY":
+		if not decoy.call():
+			note = "NOTHING NEAR TO FOOL HIM WITH"
+			return
+		note = "A FAR STONE SAYS YOU PASSED"
+	elif kind == "CLOAK":
+		bob.blind_until = now + CLOAK_TIME
+		bob.give_up()
+		note = "HE CANNOT SEE YOU"
 	else:
 		player.boost_until = now + BOOST_TIME
 		note = "SPEED BOOST"
