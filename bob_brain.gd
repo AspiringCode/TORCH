@@ -76,6 +76,18 @@ func _update(p: Array, x: float) -> void:
 	p[1] = k1
 	p[2] += 0.5
 
+func strongest(count: int) -> Array:
+	var found := []
+	for from in posterior:
+		if ">" in from or posterior[from].size() < 3:
+			continue
+		for to in posterior[from]:
+			var p: Array = posterior[from][to]
+			if p[1] >= 3.0 and p[0] > 0.5:
+				found.append([from, to, p[0]])
+	found.sort_custom(func(a, b): return a[2] > b[2])
+	return found.slice(0, count)
+
 func mean(from: String, to: String, came_from := "") -> float:
 	return _params(from, to, came_from)[0]
 
