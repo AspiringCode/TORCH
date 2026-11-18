@@ -37,6 +37,7 @@ var current_dir = "none"  # Current direction of player movement.
 var sprinting = true  # Indicates if the player is currently sprinting.
 var movement = Vector2(0,0)  # Vector representing player movement.
 var boost_until := 0.0
+var slow := 1.0
 
 # Node references, initialized when the scene is ready.
 @export_node_path("TileMap") var path_tilemap_path : NodePath
@@ -135,7 +136,7 @@ func dash():
 func player_movement(delta):
 	move_vector = Vector2.ZERO
 	move_vector = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
-	position += move_vector * speed * (1.8 if Time.get_ticks_msec() / 1000.0 < boost_until else 1.0) * delta
+	position += move_vector * speed * (1.8 if Time.get_ticks_msec() / 1000.0 < boost_until else 1.0) * slow * delta
 	# Rotation:
 	#if joystick_right and joystick_right.is_pressed:
 	#	rotation = joystick_right.output.angle()

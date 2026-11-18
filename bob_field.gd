@@ -16,6 +16,7 @@ var held := {"STUN": 0, "BOOST": 0, "FREEZE": 0, "LENS": 0, "DECOY": 0, "CLOAK":
 const LENS_TIME := 5.0
 const CLOAK_TIME := 5.0
 var ring
+var zones
 var decoy: Callable
 var note := ""
 var note_until := 0.0
@@ -84,6 +85,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 200.0)
 	for drop in trail:
+		if zones and zones.hides(drop[0]):
+			continue
 		draw_circle(drop[0], 3.0, Color(0.5, 1.0, 0.6, 0.6 * (1.0 - (clock - drop[1]) / TRAIL_LIFE)))
 	if exit != null:
 		draw_arc(exit, 9.0 + 3.0 * pulse, 0.0, TAU, 24, Color.GOLD, 2.0)
