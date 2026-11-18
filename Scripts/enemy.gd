@@ -30,6 +30,15 @@ const LUNGE_TIME = 0.4
 const LUNGE_SPEED = 240.0
 const TIRED = 1.0
 var chase_clock := 0.0
+const DEN_CHASE_TIME = 2.0
+var chase_time := CHASE_TIME
+const STAGGER = 0.6
+const KNOCKBACK = 28.0
+var shrines_total := 0
+var shrines_left := 0
+var max_health := 75
+var fed := 1.0
+signal hurt
 var lunge_dir := Vector2.ZERO
 var frozen_until := 0.0
 const GRACE = 0.8
@@ -72,6 +81,7 @@ signal lost_player(seen_at, heading)
 
 func _ready() -> void:
 	$PointLight2D.visible = false
+	add_to_group("bob")
 	var wav := AudioStreamWAV.new()
 	# Synthesize a short procedural thud WAV for Bob's footsteps
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -94,12 +104,12 @@ func phase() -> String:
 		return "frozen"
 	if not player_chase:
 		return stance
-	var t = fmod(chase_clock, CHASE_TIME + WINDUP + LUNGE_TIME + TIRED)
-	if t < CHASE_TIME:
+	var t = fmod(chase_clock, chase_time + WINDUP + LUNGE_TIME + TIRED)
+	if t < chase_time:
 		return "chase"
-	if t < CHASE_TIME + WINDUP:
+	if t < chase_time + WINDUP:
 		return "windup"
-	return "lunge" if t < CHASE_TIME + WINDUP + LUNGE_TIME else "tired"
+	return "lunge" if t < chase_time + WINDUP + LUNGE_TIME else "tired"
 
 # Called every frame, handles movement, animations, and checks for health and damage
 func _physics_process(delta):
@@ -133,7 +143,7 @@ func _physics_process(delta):
 		elif player_chase:
 			chase_clock += delta
 			if player_inattack_zone and phase() == "chase":
-				chase_clock = CHASE_TIME + WINDUP + LUNGE_TIME
+				chase_clock = chase_time + WINDUP + LUNGE_TIME
 			var gap = position.distance_to(player.position)
 			match phase():
 				"windup":
@@ -156,7 +166,7 @@ func _physics_process(delta):
 			$AnimatedSprite2D.play("idle")
 		elif not path.is_empty():
 			$AnimatedSprite2D.flip_h = path[0].x < global_position.x
-			global_position = global_position.move_toward(path[0], patrol_speed * delta)
+			global_position = global_position.move_toward(path[0], patrol_speed * fed * delta)
 			if global_position.is_equal_approx(path[0]):
 				path.pop_front()
 			$AnimatedSprite2D.play("walk")
@@ -205,26 +215,28 @@ func _on_enemy_hitbox_body_exited(body):
 
 # Handles damage taken by the enemy
 func deal_with_damage():
-	if is_alive:
-		if player_inattack_zone and global.player_current_attack == true:
-			if can_take_damage == true:
-				print(global.player_damage, "Player damage")
-				health -= global.player_damage  # Decrease health by player's damage
-				$take_damage_cooldown.start()  # Start the cooldown for taking damage
-				can_take_damage = false  # Set flag to prevent immediate further damage
-				print("enemy health =", health)
-				if health <= 0:
-					is_alive = false  # Set enemy as dead
-					global.slime_death = true  # Trigger global slime death event
+	if not (is_alive and player_inattack_zone and global.player_current_attack and can_take_damage):
+		return
+	$take_damage_cooldown.start()
+	can_take_damage = false
+	var hitter = get_parent().get_node_or_null("player")
+	if hitter:
+		global_position += hitter.global_position.direction_to(global_position) * KNOCKBACK
+	if shrines_left > 0:
+		frozen_until = max(frozen_until, Time.get_ticks_msec() / 1000.0 + STAGGER)
+		return
+	health -= global.player_damage * (2 if phase() in ["tired", "frozen"] else 1)
+	hurt.emit()
+	if health <= 0:
+		is_alive = false
+		global.slime_death = true
 
 # Updates the enemy's health bar
 func update_health():
 	var healthBar = $enemy_health_bar
+	healthBar.max_value = max_health
 	healthBar.value = health
-	if health >= 75:
-		healthBar.visible = false  # Hide the health bar if health is full
-	else:
-		healthBar.visible = true  # Show the health bar if health is not full
+	healthBar.visible = health < max_health or (shrines_total > 0 and shrines_left == 0)
 
 # Called when the damage cooldown timer expires, allows the enemy to take damage again
 func _on_take_damage_cooldown_timeout():

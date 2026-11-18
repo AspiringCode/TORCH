@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 	_accum_time += delta
 	if _accum_time >= 1:
 		_accum_time -= 1 
-		if not player:
+		if not player or not is_instance_valid(enemy):
 			return
 
 		# player pos & vel

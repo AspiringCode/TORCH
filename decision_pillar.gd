@@ -14,9 +14,17 @@ func _process(_delta: float) -> void:
 		global.hint = "INTERACT TO LIGHT   BOB WILL HEAR"
 		global.hint_until = Time.get_ticks_msec() / 1000.0 + 0.2
 		if Input.is_action_just_pressed("interact"):
-			lit = true
-			$PointLight2D.visible = true
-			$Fire.visible = true
+			light()
+
+func light() -> void:
+	lit = true
+	$PointLight2D.visible = true
+	$Fire.visible = true
+
+func snuff() -> void:
+	lit = false
+	$PointLight2D.visible = false
+	$Fire.visible = false
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.name.to_lower() == "player":

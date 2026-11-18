@@ -1,32 +1,52 @@
-extends Area2D  # Inherits from Area2D node in Godot
+extends Area2D
 
-# Variable declaration
 const EXIT_NEEDS = 5
-var entered = false  # Flag to track whether the player has entered the area
-@onready var label = $Label  # Reference to the Label node that will display text
+const MEET = 160.0
+var entered = false
+@onready var label = $Label
 
-# Called when a physics body enters the Area2D
 func _on_body_entered(body):
-	if body.has_method("player"):  # Check if the entering body has a method named "player"
-		entered = true  # Set entered flag to true
-		label.visible = true  # Make the label visible when player enters
+	if body.has_method("player"):
+		entered = true
+		label.visible = true
 
-# Called when a physics body exits the Area2D
 func _on_body_exited(body):
-	entered = false  # Reset entered flag to false
-	label.visible = false  # Hide the label when the player exits
+	entered = false
+	label.visible = false
 
-# Process function called every frame
+func lit() -> int:
+	return get_tree().get_nodes_in_group("Intersections").filter(func(p): return p.get("lit") == true).size()
+
+func missing() -> int:
+	return min(EXIT_NEEDS, get_tree().get_nodes_in_group("Intersections").size()) - lit()
+
+func choice() -> String:
+	var bob = get_tree().get_first_node_in_group("bob")
+	var alive: bool = bob != null and is_instance_valid(bob) and bob.is_alive
+	if alive and bob.shrines_total > 0 and bob.shrines_left == bob.shrines_total and bob.global_position.distance_to($CollisionShape2D.global_position) < MEET:
+		return "led"
+	if not alive:
+		return "slain"
+	return "escaped" if missing() <= 0 else "locked"
+
 func _process(_delta):
-	if entered:  # If the player is inside the area
-		label.visible = true  # Ensure the label is visible
-		if Input.is_action_just_pressed("interact"):  # Check if the interact action is just pressed
-			var pillars = get_tree().get_nodes_in_group("Intersections")
-			var missing = min(EXIT_NEEDS, pillars.size()) - pillars.filter(func(p): return p.get("lit") == true).size()
-			if missing > 0:
-				global.hint = "THE WAY OUT NEEDS %d MORE LIT PILLARS" % missing
-				global.hint_until = Time.get_ticks_msec() / 1000.0 + 3.0
-				return
-			global.bank(pillars.filter(func(p): return p.get("lit") == true).size(), true)
-			get_tree().change_scene_to_file("res://win_game!!.tscn")
-			
+	if not entered:
+		return
+	label.visible = true
+	var how := choice()
+	var now := Time.get_ticks_msec() / 1000.0
+	if how == "led":
+		var bob = get_tree().get_first_node_in_group("bob")
+		bob.give_up()
+		bob.frozen_until = max(bob.frozen_until, now + 0.3)
+		global.hint = "HE STOPS AT THE EDGE OF YOUR LIGHT   INTERACT TO HAND HIM THE TORCH"
+		global.hint_until = now + 0.3
+	if Input.is_action_just_pressed("interact"):
+		if how == "locked":
+			global.hint = "THE WAY OUT NEEDS %d MORE LIT PILLARS" % missing()
+			global.hint_until = now + 3.0
+			return
+		global.ending = how
+		global.bank(lit(), true)
+		get_tree().call_group("ghost", "save_run")
+		get_tree().change_scene_to_file("res://win_game!!.tscn")
