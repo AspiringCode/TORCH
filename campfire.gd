@@ -14,11 +14,16 @@ const LESSONS = [
 	"His slime fades in a minute. Faint slime is old news.",
 	"Press him long enough and he walks away. You get twenty quiet seconds.",
 	"He remembers how you walked last time. Walk another way.",
+	"In the Fen the ground slows you and hides his slime. In the Keep, running is loud.",
+	"Break a shrine and its place loses its rule. Break them all and he can bleed.",
+	"Wait at the way out with every shrine standing, and see what he does.",
 ]
+const RUNS = [["MAZE", 1, "run"], ["NEW CAVE", 2, "run"], ["DAILY CAVE", 3, "run"], ["PLAY AS BOB", 1, "bob"]]
 
 var taps: Array = []
 var purse: Label
 var bag: Label
+var next: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -30,7 +35,7 @@ func _ready() -> void:
 	add_child(back)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 80)
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	box.add_child(_label("CAMPFIRE", 64, Color.ORANGE))
 	if global.last_run != "":
@@ -50,6 +55,14 @@ func _ready() -> void:
 	bag = _label("", 28)
 	box.add_child(purse)
 	box.add_child(bag)
+	box.add_child(_label("NEXT RUN", 32, Color.ORANGE))
+	var runs := HBoxContainer.new()
+	runs.add_theme_constant_override("separation", 16)
+	for r in RUNS:
+		runs.add_child(_button(r[0], choose.bind(r[1], r[2])))
+	box.add_child(runs)
+	next = _label("", 28)
+	box.add_child(next)
 	box.add_child(_button("ENTER THE WOOD", enter))
 	refresh()
 
@@ -71,7 +84,16 @@ func buy(kind: String) -> void:
 		global.save_progress()
 		refresh()
 
+func choose(map: int, mode: String) -> void:
+	global.map = map
+	global.mode = mode
+	refresh()
+
 func refresh() -> void:
+	for r in RUNS:
+		if r[1] == global.map and r[2] == global.mode:
+			var best = global.daily_best.get(global.daily_key())
+			next.text = "NEXT   " + r[0] + ("   TODAY'S BEST %d s" % best if r[1] == 3 and best != null else "")
 	purse.text = "COINS  %d" % global.player_coins
 	var packed := []
 	for kind in global.loadout:

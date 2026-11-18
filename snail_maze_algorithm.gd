@@ -29,6 +29,9 @@ var hud = preload("res://bob_hud.gd").new()
 var minimap = preload("res://bob_minimap.gd").new()
 var field = preload("res://bob_field.gd").new()
 var ring = preload("res://bob_ring.gd").new()
+var zones = preload("res://bob_zones.gd").new()
+var ghost = preload("res://bob_ghost.gd").new()
+const FED = 0.02
 var sighting := Vector2.ZERO
 var sight_heading := Vector2.ZERO
 var sight_at := -1.0
@@ -70,7 +73,18 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(field)
 	ring.bob = enemy
 	layer.add_child(ring)
+	global.ending = ""
+	global.run_started = Time.get_ticks_msec() / 1000.0
+	ghost.player = player
+	ghost.load_run()
+	if global.mode == "bob":
+		ghost.top_level = true
+		ghost.z_index = 5
+		get_parent().add_child.call_deferred(ghost)
+	else:
+		layer.add_child(ghost)
 	enemy.lost_player.connect(on_lost_player)
+	enemy.hurt.connect(on_bob_hurt)
 	add_child(layer)
 	var map_layer = CanvasLayer.new()
 	map_layer.layer = 11
@@ -191,6 +205,7 @@ func in_snail_captive_zone():
 func direct(delta: float) -> void:
 	if not is_instance_valid(enemy) or brain.pos.is_empty():
 		return
+	enemy.fed = 1.0 + FED * global.intersection_list.filter(func(p): return p.lit).size()
 	if resting > 0.0:
 		resting -= delta
 		if resting <= 0.0:
@@ -365,7 +380,7 @@ func _on_data_ready():
 		[ global.intersection_list[9],  0.50 ]   # "DecisionPillar10"
 	]
 }
-	if global.map == 2:
+	if global.map >= 2:
 		nodeDictionary = build_cave()
 	var base = {}
 	var positions = {}
@@ -382,13 +397,27 @@ func _on_data_ready():
 	build_corridors()
 	var tiles = get_node_or_null("../TileMap")
 	if tiles:
-		field.scatter(tiles.get_used_cells_by_id(0, 13).map(func(c): return tiles.to_global(tiles.map_to_local(c))))
+		var spots = tiles.get_used_cells_by_id(0, 13).map(func(c): return tiles.to_global(tiles.map_to_local(c)))
+		if global.map == 3:
+			seed(hash("daily items " + global.daily_key()))
+		field.scatter(spots)
+		if global.mode != "bob":
+			zones.player = player
+			zones.bob = enemy
+			zones.algo = self
+			zones.top_level = true
+			zones.z_index = 5
+			zones.setup(spots, brain.pos.values())
+			get_parent().add_child.call_deferred(zones)
+			field.zones = zones
 	for kind in global.loadout:
 		field.held[kind] += global.loadout[kind]
 	global.loadout = {}
 	if has_node("../desert house/CollisionShape2D"):
 		field.exit = get_node("../desert house/CollisionShape2D").global_position
 		minimap.exit = field.exit
+	if global.mode == "bob":
+		start_hunt()
 	if FileAccess.file_exists(memory_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
 		if saved is Dictionary:
@@ -404,8 +433,9 @@ func _on_data_ready():
 	
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2]:
-		global.map = 1 if event.keycode == KEY_1 else 2
+	if event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
+		global.map = {KEY_1: 1, KEY_2: 2, KEY_3: 3, KEY_4: 1}[event.keycode]
+		global.mode = "bob" if event.keycode == KEY_4 else "run"
 		get_tree().reload_current_scene()
 
 func build_cave() -> Dictionary:
@@ -445,6 +475,8 @@ func build_cave() -> Dictionary:
 	var w = min(box.size.x, 120)
 	var h = min(box.size.y, 80)
 	var rng = RandomNumberGenerator.new()
+	if global.map == 3:
+		rng.seed = hash("daily cave " + global.daily_key())
 	var floor = Cave.generate(w, h, rng)
 	var nodes = global.landmark_list + global.intersection_list
 	var made = Cave.checkpoints(floor, nodes.size(), rng)
@@ -528,7 +560,7 @@ func build_corridors() -> void:
 					points.append(tiles.to_global(tiles.map_to_local(c)))
 					walked += points[-2].distance_to(points[-1])
 				points.append(brain.pos[b])
-				if points.size() > 2 and (global.map == 2 or walked <= MAX_DETOUR * brain.pos[a].distance_to(brain.pos[b])):
+				if points.size() > 2 and (global.map >= 2 or walked <= MAX_DETOUR * brain.pos[a].distance_to(brain.pos[b])):
 					brain.set_corridor(a, b, points)
 					traced += 1
 	print("INFO: corridors traced for ", traced, " of ", edges, " edges from ", cells.size(), " path tiles")
@@ -556,6 +588,49 @@ func decoy() -> bool:
 	onNodeVisited(picks.pick_random())
 	fake = false
 	return true
+
+func overheard() -> void:
+	var node = by_name[brain.nearest(player.global_position)]
+	if node == lastNodeVisited:
+		last_news = Time.get_ticks_msec() / 1000.0
+		if not halt:
+			plan()
+		return
+	fake = true
+	onNodeVisited(node)
+	fake = false
+
+func on_bob_hurt() -> void:
+	var lit = global.intersection_list.filter(func(p): return p.lit)
+	if lit.is_empty():
+		return
+	lit.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	lit[0].snuff()
+	field.note = "HE PUT OUT A PILLAR"
+	field.note_until = Time.get_ticks_msec() / 1000.0 + 2.0
+
+func start_hunt() -> void:
+	if ghost.ghost.is_empty():
+		global.mode = "run"
+		global.hint = "NO RUN TO HUNT YET   WIN ON THE MAZE FIRST"
+		global.hint_until = Time.get_ticks_msec() / 1000.0 + 5.0
+		return
+	memory_path = ""
+	var logger = get_node_or_null("../DataLogger")
+	if logger and prediction.is_connected(logger.featureCompilation):
+		prediction.disconnect(logger.featureCompilation)
+	for kind in field.held:
+		if field.held[kind] > 0:
+			global.loadout[kind] = field.held[kind]
+		field.held[kind] = 0
+	field.pickups.clear()
+	ghost.hunting = true
+	player.global_position = enemy.global_position
+	player.modulate = Color(1, 0.55, 0.55)
+	enemy.queue_free()
+	field.bob = ghost.prey
+	hud.bob = ghost.prey
+	hud.hunting = true
 
 func onNodeVisited(node):
 	var redundant = false

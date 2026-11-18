@@ -30,6 +30,7 @@ var tree := Tree.new()
 var cells: Array[Label] = []
 var item_buttons := {}
 var item_note: Label
+var hunting := false
 
 const HUNT_MUSIC = preload("res://audio/RedStone128 - The Final Battle (8-bit Epic).wav")
 const GLOW_FAR := 380.0
@@ -185,7 +186,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(bob):
 		_danger(INF, _delta)
 		return
-	_danger(bob.global_position.distance_to(player.global_position), _delta)
+	_danger(INF if hunting else bob.global_position.distance_to(player.global_position), _delta)
 	var now := Time.get_ticks_msec() / 1000.0
 	for n in checkpoints:
 		if n != bob_at and bob.global_position.distance_to(checkpoints[n]) < ARRIVE:

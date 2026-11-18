@@ -36,6 +36,18 @@ var testing = false
 var loadout = {}
 var campfire_visits = 0
 var last_run = ""
+var mode = "run"
+var ending = ""
+var run_started = 0.0
+var daily_best = {}
+var test_ghost = []
+const ENDINGS = {"escaped": "You got out.", "slain": "You beat Bob. The wood is quiet.",
+	"led": "You waited for Bob and gave him your torch. You walked out together.",
+	"caught": "You caught your own trail. Now you know how Bob feels."}
+
+# Returns YYYY-MM-DD key used to seed the daily cave run
+func daily_key() -> String:
+	return Time.get_date_string_from_system()
 
 func _ready() -> void:
 	if FileAccess.file_exists(SAVE):
@@ -43,12 +55,20 @@ func _ready() -> void:
 		if saved is Dictionary:
 			player_coins = int(saved.get("coins", 0))
 			campfire_visits = int(saved.get("visits", 0))
+			daily_best = saved.get("daily", {})
 
 func save_progress() -> void:
 	if not testing:
-		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits}))
+		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best}))
 
 func bank(lit: int, won: bool) -> void:
-	player_coins += lit + (5 if won else 0)
-	last_run = ("You got out.  " if won else "He caught you.  ") + "%d pillars lit,  %d coins earned." % [lit, lit + (5 if won else 0)]
+	var earned := lit + (5 if won else 0)
+	player_coins += earned
+	var line: String = ENDINGS.get(ending, "You got out.") if won else "He caught you."
+	if won and map == 3:
+		var secs := int(Time.get_ticks_msec() / 1000.0 - run_started)
+		if secs < int(daily_best.get(daily_key(), 1 << 30)):
+			daily_best[daily_key()] = secs
+		line += "  Daily cave in %d s." % secs
+	last_run = line + "  %d pillars lit,  %d coins earned." % [lit, earned]
 	save_progress()
