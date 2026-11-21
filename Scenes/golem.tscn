@@ -118,6 +118,7 @@ radius = 27.0185
 light_mode = 1
 
 [node name="Golem" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_uhmpf")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

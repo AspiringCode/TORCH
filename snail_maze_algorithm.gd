@@ -112,6 +112,7 @@ func _ready() -> void:
 	story.algo = self
 	story.player = player
 	story.top_level = true
+	story.y_sort_enabled = true
 
 signal prediction(node, tempNodeList)
 const PENALTY = 0.07
@@ -430,6 +431,7 @@ func _on_data_ready():
 			zones.algo = self
 			zones.top_level = true
 			zones.z_index = 5
+			zones.y_sort_enabled = true
 			zones.setup(spots, brain.pos.values())
 			get_parent().add_child.call_deferred(zones)
 			field.zones = zones

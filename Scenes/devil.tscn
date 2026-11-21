@@ -118,6 +118,7 @@ radius = 18.0278
 light_mode = 1
 
 [node name="devil" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_ta0k4")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

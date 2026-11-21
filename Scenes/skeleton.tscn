@@ -118,6 +118,7 @@ radius = 16.1245
 light_mode = 1
 
 [node name="skeleton" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_u7kg7")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

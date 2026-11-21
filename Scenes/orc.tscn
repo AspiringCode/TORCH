@@ -118,6 +118,7 @@ radius = 20.0
 light_mode = 1
 
 [node name="Orc" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_2adt7")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

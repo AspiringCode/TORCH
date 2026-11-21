@@ -153,6 +153,7 @@ radius = 141.014
 script = ExtResource("1_5g0k2")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+z_index = 2
 sprite_frames = SubResource("SpriteFrames_1gl3b")
 animation = &"death"
 offset = Vector2(0, -6)
@@ -179,6 +180,7 @@ shape = SubResource("CircleShape2D_mrgsj")
 wait_time = 0.5
 
 [node name="enemy_health_bar" type="ProgressBar" parent="."]
+z_index = 3
 modulate = Color(0, 1, 0, 1)
 self_modulate = Color(0, 1, 0, 1)
 light_mask = 0

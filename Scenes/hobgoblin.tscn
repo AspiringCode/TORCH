@@ -118,6 +118,7 @@ radius = 20.0
 light_mode = 1
 
 [node name="Hobgoblin" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_ocl8g")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

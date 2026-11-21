@@ -118,6 +118,7 @@ radius = 18.0278
 light_mode = 1
 
 [node name="goblin" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_uwpjv")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

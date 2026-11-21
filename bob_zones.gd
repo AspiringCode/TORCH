@@ -102,6 +102,7 @@ func setup(spots: Array, checkpoints: Array) -> void:
 			prop.position = p + Vector2(randf_range(-6, 6), randf_range(-6, 6))
 			prop.scale = Vector2.ONE * (0.9 if z == 1 else 0.13)
 			prop.modulate = Color(0.8, 0.9, 1.0) if z == 1 else Color(0.8, 0.75, 0.9)
+			prop.z_as_relative = false
 			prop.z_index = 2
 			add_child(prop)
 	for zone in [1, 2]:
@@ -112,8 +113,10 @@ func setup(spots: Array, checkpoints: Array) -> void:
 		var statue := Sprite2D.new()
 		statue.texture = STATUE
 		statue.scale = Vector2.ONE * 0.22
-		statue.position = at + Vector2(0, -14)
-		statue.z_index = 4
+		statue.offset.y = -85
+		statue.position = at + Vector2(0, 5)
+		statue.z_as_relative = false
+		statue.z_index = 2
 		add_child(statue)
 		shrines.append({"at": at, "zone": zone, "broken": false, "state": "standing", "statue": statue, "warden": null, "chest": null})
 	bob.shrines_total = shrines.size()
@@ -311,8 +314,10 @@ func _fight() -> void:
 			chest.texture = CHEST
 			chest.hframes = 4
 			chest.scale = Vector2.ONE * 1.5
-			chest.position = s.center
-			chest.z_index = 4
+			chest.offset.y = -8
+			chest.position = s.center + Vector2(0, 12)
+			chest.z_as_relative = false
+			chest.z_index = 2
 			add_child(chest)
 			s.chest = chest
 			algo.field.say("IT IS DOWN   GO OPEN THE CHEST", 4.0)

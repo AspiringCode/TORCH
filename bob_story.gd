@@ -43,7 +43,7 @@ func setup(dead_ends: Array, exit) -> void:
 		npc.collision_layer = 0
 		npc.collision_mask = 0
 		npc.position = spots[who] + Vector2(0, -6)
-		npc.z_index = 4
+		npc.z_index = 2
 		add_child(npc)
 		people[who] = npc
 
@@ -68,8 +68,9 @@ func furnish(tiles: TileMap, avoid: Array) -> void:
 		var house := Sprite2D.new()
 		house.texture = load(HOUSES[houses.size() % HOUSES.size()])
 		house.scale = Vector2.ONE * 0.75
-		house.position = p + Vector2(0, -28)
-		house.z_index = 4
+		house.offset.y = -32
+		house.position = p + Vector2(0, -4)
+		house.z_index = 2
 		add_child(house)
 		taken.append(p)
 		houses.append([p, pages[houses.size()]])
@@ -84,8 +85,9 @@ func furnish(tiles: TileMap, avoid: Array) -> void:
 			var post := Sprite2D.new()
 			post.texture = load(SIGN)
 			post.scale = Vector2.ONE * 0.75
-			post.position = p + Vector2(-6 if not path.has(c + Vector2i.LEFT) else 6, -6)
-			post.z_index = 4
+			post.offset.y = -12
+			post.position = p + Vector2(-6 if not path.has(c + Vector2i.LEFT) else 6, 3)
+			post.z_index = 2
 			add_child(post)
 			taken.append(p)
 			signs.append([p, SIGNS[(first + i) % SIGNS.size()]])

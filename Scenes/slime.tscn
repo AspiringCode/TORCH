@@ -118,6 +118,7 @@ radius = 14.0
 light_mode = 1
 
 [node name="slime" type="CharacterBody2D"]
+z_index = 2
 script = ExtResource("1_pw382")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
