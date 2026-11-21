@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://bibo2ht5auv4i"
+path="res://.godot/imported/centaur.dialogue-e9160a837f9d85aaad53c7b0a105b204.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/centaur.dialogue"
+dest_files=["res://.godot/imported/centaur.dialogue-e9160a837f9d85aaad53c7b0a105b204.tres"]
+
+[params]
+
+defaults=true

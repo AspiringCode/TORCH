@@ -4,16 +4,17 @@ const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
 const ARRIVE := 14.0
 const LEAVE := 40.0
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE", KEY_A: "LENS", KEY_S: "DECOY", KEY_D: "CLOAK"}
+const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE", KEY_S: "DECOY", KEY_D: "CLOAK", KEY_F: "ARROWS"}
 const SPRITES = "res://buttons/kenney_onscreen-controls/Sprites/%s%02d.png"
 const ITEM_BUTTONS = {
-	"STUN": [26, Color.YELLOW, Vector2(-560, -230)],
-	"BOOST": [47, Color.LIME, Vector2(-545, -400)],
-	"FREEZE": [46, Color.CYAN, Vector2(-380, -520)],
-	"LENS": [30, Color.WHITE, Vector2(-730, -200)],
-	"DECOY": [15, Color.ORANGE, Vector2(-715, -370)],
-	"CLOAK": [45, Color.MAGENTA, Vector2(-560, -570)],
+	"ARROWS": Vector2(-545, -400),
+	"STUN": Vector2(-380, -540),
+	"BOOST": Vector2(-730, -200),
+	"FREEZE": Vector2(-715, -370),
+	"DECOY": Vector2(-560, -570),
+	"CLOAK": Vector2(-211, -700),
 }
+const SWORD_AT := Vector2(-560, -230)
 const KEY_SIZE := 139.0
 
 var bob: Node2D
@@ -30,6 +31,15 @@ var tree := Tree.new()
 var cells: Array[Label] = []
 var item_buttons := {}
 var item_note: Label
+var goal: Label
+var effects := Control.new()
+var boss: Node = null
+var boss_name := ""
+var boss_max := 1.0
+var boss_bar := Control.new()
+var banner: Label
+var banner_until := 0.0
+var exit_needs := 5
 var hunting := false
 
 const HUNT_MUSIC = preload("res://audio/RedStone128 - The Final Battle (8-bit Epic).wav")
@@ -76,16 +86,42 @@ func _ready() -> void:
 	panel.position = Vector2(150, 24)
 	panel.visible = false
 	add_child(panel)
-	add_child(_touch(31, Vector2(8, 96), 80.0, "TABLE", func(): panel.visible = not panel.visible)[0])
-	add_child(_touch(28, Vector2(8, 210), 80.0, "MAP", func(): map_toggle.call())[0])
+	add_child(_touch(_kenney(31), Vector2(8, 96), 80.0, "TABLE", func(): panel.visible = not panel.visible)[0])
+	add_child(_touch(_kenney(28), Vector2(8, 210), 80.0, "MAP", func(): map_toggle.call())[0])
 	var corner := Control.new()
 	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	add_child(corner)
 	for kind in ITEM_BUTTONS:
-		var spec: Array = ITEM_BUTTONS[kind]
-		item_buttons[kind] = _touch(spec[0], spec[2], KEY_SIZE, kind, func(): field.use(kind))
-		item_buttons[kind][0].modulate = spec[1]
+		var path: String = field.ICON % kind.to_lower()
+		var icon = load(path) if ResourceLoader.exists(path) else null
+		item_buttons[kind] = _touch(icon if icon else _kenney(26), ITEM_BUTTONS[kind], KEY_SIZE, kind, func(): field.use(kind))
 		corner.add_child(item_buttons[kind][0])
+	var sword_icon = load("res://Art/generated/icon_sword.png") if ResourceLoader.exists("res://Art/generated/icon_sword.png") else _kenney(26)
+	corner.add_child(_touch(sword_icon, SWORD_AT, KEY_SIZE, "SWORD", func(): player.do_attack())[0])
+	goal = _label("", 30)
+	goal.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	goal.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	goal.position.y = 70
+	goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(goal)
+	effects.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	effects.position = Vector2(-180, 160)
+	effects.size = Vector2(360, 200)
+	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	effects.draw.connect(_draw_effects)
+	add_child(effects)
+	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	boss_bar.offset_bottom = 90
+	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_bar.draw.connect(_draw_boss)
+	add_child(boss_bar)
+	banner = _label("", 72)
+	banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	banner.grow_vertical = Control.GROW_DIRECTION_BOTH
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.position.y -= 200
+	add_child(banner)
 	item_note = _label("")
 	item_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	item_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -127,10 +163,12 @@ func _label(text: String, size := 28) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	return l
 
-func _touch(icon: int, at: Vector2, size: float, text: String, pressed: Callable) -> Array:
+func _kenney(icon: int) -> Texture2D:
+	return load(SPRITES % ["transparent-dark/transparentDark", icon])
+
+func _touch(texture: Texture2D, at: Vector2, size: float, text: String, pressed: Callable) -> Array:
 	var b := TouchScreenButton.new()
-	b.texture_normal = load(SPRITES % ["transparent-dark/transparentDark", icon])
-	b.texture_pressed = load(SPRITES % ["line-light/lineLight", icon])
+	b.texture_normal = texture
 	b.position = at
 	b.scale = Vector2.ONE * size / b.texture_normal.get_width()
 	b.pressed.connect(pressed)
@@ -177,11 +215,39 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		elif event.keycode in ITEM_KEYS:
 			field.use(ITEM_KEYS[event.keycode])
 
+func announce(text: String) -> void:
+	banner.text = text
+	banner_until = Time.get_ticks_msec() / 1000.0 + 3.0
+
+func _draw_effects() -> void:
+	var y := 0.0
+	for e in field.effects():
+		effects.draw_rect(Rect2(0, y, 360, 26), Color(0, 0, 0, 0.6))
+		effects.draw_rect(Rect2(0, y, 360 * e[1], 26), Color(1, 1, 1, 0.85))
+		effects.draw_string(FONT, Vector2(8, y + 21), "%s  %d S" % [e[0], ceili(e[2])], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.BLACK if e[1] > 0.3 else Color.WHITE)
+		y += 34.0
+
+func _draw_boss() -> void:
+	if not is_instance_valid(boss) or not boss.is_alive:
+		return
+	var w := boss_bar.size.x * 0.7
+	var x := (boss_bar.size.x - w) / 2.0
+	boss_bar.draw_string(FONT, Vector2(x, 30), boss_name, HORIZONTAL_ALIGNMENT_CENTER, w, 30, Color.ORANGE)
+	boss_bar.draw_rect(Rect2(x - 4, 40, w + 8, 34), Color.BLACK)
+	boss_bar.draw_rect(Rect2(x, 44, w * clamp(boss.health / boss_max, 0.0, 1.0), 26), Color(0.75, 0.05, 0.05))
+
 func _process(_delta: float) -> void:
 	for kind in item_buttons:
-		item_buttons[kind][1].text = "%s %d" % [kind, field.held[kind]]
+		var lasts: float = field.LASTS[kind]
+		item_buttons[kind][1].text = "%s %d" % ["BOW" if kind == "ARROWS" else kind, field.held[kind]] + ("  %dS" % lasts if lasts > 0.0 else "")
 		item_buttons[kind][0].visible = field.held[kind] > 0
 	var now_s := Time.get_ticks_msec() / 1000.0
+	var lit: int = global.intersection_list.filter(func(p): return is_instance_valid(p) and p.lit).size()
+	goal.text = "" if hunting else "PILLARS LIT  %d / %d     %s" % [lit, exit_needs, "THE WAY OUT IS OPEN" if lit >= exit_needs else "THE WAY OUT IS SHUT"]
+	goal.add_theme_color_override("font_color", Color.GOLD if lit >= exit_needs else Color.WHITE)
+	banner.modulate.a = clamp((banner_until - now_s) / 0.8, 0.0, 1.0)
+	effects.queue_redraw()
+	boss_bar.queue_redraw()
 	item_note.text = field.note if now_s < field.note_until else (global.hint if now_s < global.hint_until else "")
 	if not is_instance_valid(bob):
 		_danger(INF, _delta)

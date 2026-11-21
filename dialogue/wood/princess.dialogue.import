@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://bdcqo2sg1thau"
+path="res://.godot/imported/princess.dialogue-eac2c7c20524794fcff948584e9f5cbc.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/princess.dialogue"
+dest_files=["res://.godot/imported/princess.dialogue-eac2c7c20524794fcff948584e9f5cbc.tres"]
+
+[params]
+
+defaults=true

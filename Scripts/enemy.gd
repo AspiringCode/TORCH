@@ -25,10 +25,12 @@ const SEARCH_SPEED = 70.0
 var patrol_speed = PATROL_SPEED
 
 const CHASE_TIME = 3.0
-const WINDUP = 0.5
+const WINDUP = 0.9
 const LUNGE_TIME = 0.4
 const LUNGE_SPEED = 240.0
-const TIRED = 1.0
+const RECOVER = 1.0
+const RECOVER_SPEED = 35.0
+const DROOP = 2.5
 var chase_clock := 0.0
 const DEN_CHASE_TIME = 2.0
 var chase_time := CHASE_TIME
@@ -45,6 +47,9 @@ const GRACE = 0.8
 var lost_for := -1.0
 var last_seen := Vector2.ZERO
 var last_heading := Vector2.ZERO
+var lost_at := -100.0
+var base_scale := Vector2.ONE
+var dust := CPUParticles2D.new()
 
 # Footstep audio synthesis and stride tracking
 const HEARD_FROM = 420.0
@@ -81,6 +86,18 @@ signal lost_player(seen_at, heading)
 
 func _ready() -> void:
 	$PointLight2D.visible = false
+	base_scale = $AnimatedSprite2D.scale
+	dust.amount = 24
+	dust.lifetime = 0.5
+	dust.emitting = false
+	dust.spread = 30.0
+	dust.initial_velocity_min = 30.0
+	dust.initial_velocity_max = 70.0
+	dust.gravity = Vector2.ZERO
+	dust.scale_amount_min = 1.5
+	dust.scale_amount_max = 3.0
+	dust.color = Color(0.85, 0.75, 0.6, 0.8)
+	add_child(dust)
 	add_to_group("bob")
 	var wav := AudioStreamWAV.new()
 	# Synthesize a short procedural thud WAV for Bob's footsteps
@@ -104,12 +121,38 @@ func phase() -> String:
 		return "frozen"
 	if not player_chase:
 		return stance
-	var t = fmod(chase_clock, chase_time + WINDUP + LUNGE_TIME + TIRED)
+	var t = fmod(chase_clock, chase_time + WINDUP + LUNGE_TIME + RECOVER)
 	if t < chase_time:
 		return "chase"
 	if t < chase_time + WINDUP:
 		return "windup"
-	return "lunge" if t < chase_time + WINDUP + LUNGE_TIME else "tired"
+	return "lunge" if t < chase_time + WINDUP + LUNGE_TIME else "recover"
+
+# Returns normalized lunge charge progress
+func charge() -> float:
+	if phase() != "windup":
+		return 0.0
+	return clamp((fmod(chase_clock, chase_time + WINDUP + LUNGE_TIME + RECOVER) - chase_time) / WINDUP, 0.0, 1.0)
+
+func pose() -> void:
+	var sprite = $AnimatedSprite2D
+	var now := Time.get_ticks_msec() / 1000.0
+	var c := charge()
+	var p := phase()
+	sprite.offset = Vector2(randf_range(-1.5, 1.5), randf_range(-1, 1)) * c * 2.0
+	if p == "windup":
+		sprite.scale = base_scale * Vector2(1.0 + 0.25 * c, 1.0 - 0.3 * c)
+		sprite.modulate = Color(1.0, 0.7, 0.7).lerp(Color(1.0, 0.45, 0.1), c * (0.6 + 0.4 * sin(now * 30.0)))
+	elif p == "lunge":
+		sprite.scale = base_scale * Vector2(1.35, 0.8)
+		sprite.modulate = Color(1.0, 0.3, 0.2)
+	elif not player_chase and now - lost_at < DROOP:
+		sprite.scale = base_scale * Vector2(1.05, 0.85)
+		sprite.modulate = LOOK[stance].darkened(0.35)
+	else:
+		sprite.scale = base_scale
+	dust.emitting = p in ["windup", "lunge"]
+	dust.direction = -lunge_dir if lunge_dir != Vector2.ZERO else Vector2.UP
 
 # Called every frame, handles movement, animations, and checks for health and damage
 func _physics_process(delta):
@@ -121,6 +164,7 @@ func _physics_process(delta):
 		step.pitch_scale = 1.3 if player_chase else STEP[stance][1]
 		step.play()
 	$AnimatedSprite2D.modulate = Color(1.0, 0.7, 0.7) if player_chase else LOOK[stance]
+	pose()
 	update_health()  # Update the enemy's health bar
 	deal_with_damage()  # Handle damage dealt to the enemy
 	
@@ -131,6 +175,7 @@ func _physics_process(delta):
 		if lost_for >= 0.0:
 			lost_for += delta
 			if lost_for > GRACE:
+				lost_at = Time.get_ticks_msec() / 1000.0
 				path.push_front(last_seen)
 				patrol_speed = SEARCH_SPEED
 				lost_player.emit(last_seen, last_heading)
@@ -150,8 +195,8 @@ func _physics_process(delta):
 					lunge_dir = position.direction_to(player.position)
 				"lunge":
 					position += lunge_dir * LUNGE_SPEED * delta
-				"tired":
-					pass
+				"recover":
+					position = position.move_toward(player.position, RECOVER_SPEED * delta)
 				_:
 					position = position.move_toward(player.position, clamp(gap / speed, CHASE_SPEED * delta, CHASE_MAX * delta))
 			$AnimatedSprite2D.play("idle" if phase() == "windup" else "walk")
@@ -166,7 +211,8 @@ func _physics_process(delta):
 			$AnimatedSprite2D.play("idle")
 		elif not path.is_empty():
 			$AnimatedSprite2D.flip_h = path[0].x < global_position.x
-			global_position = global_position.move_toward(path[0], patrol_speed * fed * delta)
+			var slump := 0.6 if Time.get_ticks_msec() / 1000.0 - lost_at < DROOP else 1.0
+			global_position = global_position.move_toward(path[0], patrol_speed * fed * slump * delta)
 			if global_position.is_equal_approx(path[0]):
 				path.pop_front()
 			$AnimatedSprite2D.play("walk")
@@ -219,13 +265,19 @@ func deal_with_damage():
 		return
 	$take_damage_cooldown.start()
 	can_take_damage = false
+	struck(global.player_damage)
+
+# Apply melee/arrow damage to Bob and trigger hit feedback
+func struck(damage: int) -> void:
+	if not is_alive:
+		return
 	var hitter = get_parent().get_node_or_null("player")
 	if hitter:
 		global_position += hitter.global_position.direction_to(global_position) * KNOCKBACK
 	if shrines_left > 0:
 		frozen_until = max(frozen_until, Time.get_ticks_msec() / 1000.0 + STAGGER)
 		return
-	health -= global.player_damage * (2 if phase() in ["tired", "frozen"] else 1)
+	health -= damage * (2 if phase() in ["recover", "frozen"] else 1)
 	hurt.emit()
 	if health <= 0:
 		is_alive = false

@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://nwtjkh2gy46f"
+path="res://.godot/imported/shrine.dialogue-0461f34bdd3ccec0376f0651e9ad2618.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/shrine.dialogue"
+dest_files=["res://.godot/imported/shrine.dialogue-0461f34bdd3ccec0376f0651e9ad2618.tres"]
+
+[params]
+
+defaults=true

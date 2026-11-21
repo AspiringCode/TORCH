@@ -9,6 +9,7 @@ func _on_body_entered(body):
 	if body.has_method("player"):
 		entered = true
 		label.visible = true
+		get_tree().call_group("tutor", "tip", "exit")
 
 func _on_body_exited(body):
 	entered = false

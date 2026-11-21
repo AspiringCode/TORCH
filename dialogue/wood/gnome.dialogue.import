@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://b3gehxypaeaqg"
+path="res://.godot/imported/gnome.dialogue-debee080825773c1a3e06b1a03863e6f.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/gnome.dialogue"
+dest_files=["res://.godot/imported/gnome.dialogue-debee080825773c1a3e06b1a03863e6f.tres"]
+
+[params]
+
+defaults=true

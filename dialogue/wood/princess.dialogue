@@ -1,0 +1,14 @@
+~ start
+Princess: You have a torch. He always wanted one that would not go out.
+if shrines_standing() == 0:
+	Princess: You broke the wardens. He can bleed now. Do what you must. But he was my brother.
+elif lit() >= 5:
+	Princess: The gate is open. You can go.
+	Princess: Or wait here with every shrine still standing, and when he comes, give him your light.
+else:
+	Princess: The gate wants five lit pillars. You have {{lit()}}.
+- Who are you?
+	Princess: His sister. I walked in first. He came after me with the last torch our village had.
+	Princess: I found the way out. He never did. I have waited here ever since.
+- Goodbye
+=> END

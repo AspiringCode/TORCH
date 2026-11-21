@@ -1,0 +1,15 @@
+~ fen
+The Stone: Under the Fen sleeps its warden, the stone golem. While it lives, the wet ground slows you and hides his slime.
+The Stone: Wake it, and a gate shuts behind you until one of you falls.
+- Wake the warden
+	do enter_arena()
+- Not yet
+=> END
+
+~ keep
+The Stone: Under the Keep sleeps its warden, the skeleton knight. While it lives, he hears you run.
+The Stone: Wake it, and a gate shuts behind you until one of you falls.
+- Wake the warden
+	do enter_arena()
+- Not yet
+=> END

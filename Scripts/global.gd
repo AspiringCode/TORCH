@@ -41,9 +41,12 @@ var ending = ""
 var run_started = 0.0
 var daily_best = {}
 var test_ghost = []
-const ENDINGS = {"escaped": "You got out.", "slain": "You beat Bob. The wood is quiet.",
-	"led": "You waited for Bob and gave him your torch. You walked out together.",
-	"caught": "You caught your own trail. Now you know how Bob feels."}
+var tips_seen = {}
+var story = 0
+const ENDINGS = {"escaped": "You got out.  Behind you the wood went on listening, and Bob went on looking.",
+	"slain": "Bob is gone.  His sister took your torch and carried it back into the wood, to find what was left of him.",
+	"led": "You waited, and gave him your light.  Bob walked out of the wood beside you, and his sister was there.",
+	"caught": "You caught the torchbearer.  Now you know how Bob feels."}
 
 # Returns YYYY-MM-DD key used to seed the daily cave run
 func daily_key() -> String:
@@ -56,13 +59,16 @@ func _ready() -> void:
 			player_coins = int(saved.get("coins", 0))
 			campfire_visits = int(saved.get("visits", 0))
 			daily_best = saved.get("daily", {})
+			tips_seen = saved.get("tips", {})
+			story = int(saved.get("story", 0))
 
 func save_progress() -> void:
 	if not testing:
-		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best}))
+		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best, "tips": tips_seen, "story": story}))
 
 func bank(lit: int, won: bool) -> void:
 	var earned := lit + (5 if won else 0)
+	story += 1
 	player_coins += earned
 	var line: String = ENDINGS.get(ending, "You got out.") if won else "He caught you."
 	if won and map == 3:

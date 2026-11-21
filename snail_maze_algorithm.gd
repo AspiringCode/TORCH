@@ -31,6 +31,11 @@ var field = preload("res://bob_field.gd").new()
 var ring = preload("res://bob_ring.gd").new()
 var zones = preload("res://bob_zones.gd").new()
 var ghost = preload("res://bob_ghost.gd").new()
+var tutor = preload("res://bob_tutor.gd").new()
+var story = preload("res://bob_story.gd").new()
+const TORCH_GROWTH = 0.06
+const PILLAR_HEAL = 25
+const ESCAPE_MEMORY = 30.0
 const FED = 0.02
 var sighting := Vector2.ZERO
 var sight_heading := Vector2.ZERO
@@ -66,8 +71,12 @@ func _ready() -> void:
 	layer.add_child(overlay)
 	field.bob = enemy
 	field.player = player
-	field.ring = ring
 	field.decoy = decoy
+	field.found = func(): tutor.tip("item")
+	tutor.add_to_group("tutor")
+	tutor.enabled = global.map == 1
+	add_child(tutor)
+	global.global_light = 1
 	field.z_index = 5
 	field.top_level = true
 	get_parent().add_child.call_deferred(field)
@@ -100,6 +109,9 @@ func _ready() -> void:
 	hud.field = field
 	hud.map_toggle = minimap.toggle.bind("explored")
 	add_child(hud)
+	story.algo = self
+	story.player = player
+	story.top_level = true
 
 signal prediction(node, tempNodeList)
 const PENALTY = 0.07
@@ -185,6 +197,14 @@ func penaltyExploitReversal():
 func _process(delta: float) -> void:
 	global.totalPredictions = totalPredictions
 	direct(delta)
+	if is_instance_valid(enemy) and ring.bob_lit():
+		tutor.tip("windup" if enemy.phase() == "windup" else "bob")
+	if ghost.hunting:
+		var body = player.get_node_or_null("BobBody")
+		if body:
+			body.play("walk" if player.move_vector != Vector2.ZERO else "idle")
+			if player.move_vector.x != 0.0:
+				body.flip_h = player.move_vector.x < 0.0
 	if player.health <= 0 and global.caught.is_empty() and not brain.pos.is_empty():
 		if not minimap.box.has_area():
 			minimap.bake()
@@ -380,6 +400,9 @@ func _on_data_ready():
 		[ global.intersection_list[9],  0.50 ]   # "DecisionPillar10"
 	]
 }
+	for extra in ["skeleton", "Orc", "Golem", "Hobgoblin", "goblin", "slime", "devil"]:
+		if has_node("../" + extra):
+			get_node("../" + extra).queue_free()
 	if global.map >= 2:
 		nodeDictionary = build_cave()
 	var base = {}
@@ -416,8 +439,15 @@ func _on_data_ready():
 	if has_node("../desert house/CollisionShape2D"):
 		field.exit = get_node("../desert house/CollisionShape2D").global_position
 		minimap.exit = field.exit
+	hud.exit_needs = min(5, global.intersection_list.size())
+	for p in global.intersection_list:
+		p.lit_up.connect(on_pillar_lit)
 	if global.mode == "bob":
 		start_hunt()
+	else:
+		story.setup(global.landmark_list.map(func(n): return n.global_position), field.exit)
+		get_parent().add_child.call_deferred(story)
+		tutor.tip("start")
 	if FileAccess.file_exists(memory_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(memory_path))
 		if saved is Dictionary:
@@ -444,9 +474,6 @@ func build_cave() -> Dictionary:
 	var logger = get_node_or_null("../DataLogger")
 	if logger and prediction.is_connected(logger.featureCompilation):
 		prediction.disconnect(logger.featureCompilation)
-	for extra in ["skeleton", "Orc", "Golem", "Hobgoblin", "goblin", "slime", "devil"]:
-		if has_node("../" + extra):
-			get_node("../" + extra).queue_free()
 	var count = [{}, {}]
 	var box = Rect2i(tiles.get_used_cells_by_id(0, 13)[0], Vector2i.ONE)
 	for layer in 2:
@@ -577,6 +604,16 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 		if heading.dot(seen_at.direction_to(brain.pos[n])) > heading.dot(seen_at.direction_to(brain.pos[best])):
 			best = n
 	enemy.path = [seen_at, brain.pos[best]]
+	field.say("BOB LOST YOU   HE THINKS YOU WENT " + hud.bearing(heading).split(" ")[1], 3.0)
+	tutor.tip("lost")
+
+func on_pillar_lit(_pillar) -> void:
+	player.health = min(player.health + PILLAR_HEAL, global.player_health_inc)
+	player.sprint = 100
+	global.global_light += TORCH_GROWTH
+	var lit = global.intersection_list.filter(func(p): return p.lit).size()
+	field.say("PILLAR %d OF %d   +HEALTH   +BREATH   YOUR TORCH GROWS" % [lit, hud.exit_needs] if lit <= hud.exit_needs else "PILLAR LIT   +HEALTH   +BREATH   YOUR TORCH GROWS", 3.0)
+	tutor.tip("lit")
 
 func decoy() -> bool:
 	var picks = by_name.values().filter(func(n):
@@ -611,10 +648,7 @@ func on_bob_hurt() -> void:
 
 func start_hunt() -> void:
 	if ghost.ghost.is_empty():
-		global.mode = "run"
-		global.hint = "NO RUN TO HUNT YET   WIN ON THE MAZE FIRST"
-		global.hint_until = Time.get_ticks_msec() / 1000.0 + 5.0
-		return
+		ghost.ghost = invent_run(player.global_position)
 	memory_path = ""
 	var logger = get_node_or_null("../DataLogger")
 	if logger and prediction.is_connected(logger.featureCompilation):
@@ -626,11 +660,40 @@ func start_hunt() -> void:
 	field.pickups.clear()
 	ghost.hunting = true
 	player.global_position = enemy.global_position
-	player.modulate = Color(1, 0.55, 0.55)
+	enemy.set_physics_process(false)
+	var body: AnimatedSprite2D = enemy.get_node("AnimatedSprite2D")
+	enemy.remove_child(body)
+	body.name = "BobBody"
+	body.modulate = Color.WHITE
+	body.offset = Vector2.ZERO
+	player.get_node("AnimatedSprite2D").visible = false
+	player.add_child(body)
+	player.modulate = Color(1, 0.85, 0.85)
 	enemy.queue_free()
 	field.bob = ghost.prey
 	hud.bob = ghost.prey
 	hud.hunting = true
+	field.say("YOU ARE BOB   PRESS T TO HEAR THE STONES   CATCH THE TORCHBEARER BEFORE THEY GET OUT", 8.0)
+	tutor.enabled = true
+	tutor.tip("hunt")
+
+const PREY_SPEED = 80.0
+
+func invent_run(start: Vector2) -> Array:
+	var names = brain.pos.keys()
+	var stops = [brain.nearest(start), names.pick_random(), names.pick_random(), brain.nearest(field.exit if field.exit != null else start)]
+	var points = [start]
+	for i in stops.size() - 1:
+		points += brain.waypoints(brain.find_path(stops[i], stops[i + 1]))
+	if field.exit != null:
+		points.append(field.exit)
+	var run = []
+	var at: Vector2 = start
+	for p in points:
+		while at.distance_to(p) > 0.5:
+			at = at.move_toward(p, PREY_SPEED * ghost.STEP)
+			run.append([at.x, at.y])
+	return run
 
 func onNodeVisited(node):
 	var redundant = false
@@ -706,11 +769,11 @@ func decidePath(node):
 			print(nodeList[i][0].name)
 			tempNodeList.append([nodeList[i][0], 0, 0, 0, 0])
 
-		nodeList = normalizeProbabilities(
+		nodeList = escapeWeightage(normalizeProbabilities(
 			amountOfTimesVisistedWeightage(
 			playerDistancerWeightage(
 			playerVectorWeightage(
-			posteriorWeightage(nodeList, node)))))
+			posteriorWeightage(nodeList, node))))), node)
 		
 		var best = 0
 		for i in range(1, nodeList.size()):
@@ -719,6 +782,17 @@ func decidePath(node):
 		return nodeList[best][0]
 	return "Incorrect Node Given"
 	
+func escapeWeightage(nodeList: Array, origin: Node) -> Array:
+	var age = Time.get_ticks_msec() / 1000.0 - sight_at
+	if sight_at < 0.0 or age > ESCAPE_MEMORY or sight_heading == Vector2.ZERO:
+		return nodeList
+	var best = 0
+	for i in nodeList.size():
+		if origin.global_position.direction_to(nodeList[i][0].global_position).dot(sight_heading) > origin.global_position.direction_to(nodeList[best][0].global_position).dot(sight_heading):
+			best = i
+	nodeList[best][1] += 0.4 * (1.0 - age / ESCAPE_MEMORY)
+	return normalizeProbabilities(nodeList)
+
 func posteriorWeightage(nodeList: Array, origin: Node) -> Array:
 	for i in range(len(nodeList)):
 		nodeList[i][1] = brain.sample(String(origin.name), String(nodeList[i][0].name), came_from)

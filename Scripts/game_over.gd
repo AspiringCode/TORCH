@@ -5,6 +5,9 @@ extends CanvasLayer
 func _ready():
 	if global.transport % 2 != 0:
 		$play_again/Label2.text = "Restart"
+	if ResourceLoader.exists("res://Art/generated/end_caught.png"):
+		$background.texture = load("res://Art/generated/end_caught.png")
+		$background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(preload("res://bob_caught.gd").new())
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

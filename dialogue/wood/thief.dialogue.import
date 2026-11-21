@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://dxf6fhl3eqylv"
+path="res://.godot/imported/thief.dialogue-0cb27ef9ae88a123c9faf4e931086f79.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/thief.dialogue"
+dest_files=["res://.godot/imported/thief.dialogue-0cb27ef9ae88a123c9faf4e931086f79.tres"]
+
+[params]
+
+defaults=true

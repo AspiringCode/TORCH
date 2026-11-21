@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://dlfs4r72ict81"
+path="res://.godot/imported/knight.dialogue-23866693d489161215420f74fa5ea8e0.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/knight.dialogue"
+dest_files=["res://.godot/imported/knight.dialogue-23866693d489161215420f74fa5ea8e0.tres"]
+
+[params]
+
+defaults=true

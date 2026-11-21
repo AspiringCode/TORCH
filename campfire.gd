@@ -4,21 +4,23 @@ const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
 const Brain = preload("res://bob_brain.gd")
 const Hud = preload("res://bob_hud.gd")
 const MEMORY = "user://bob_memory.json"
-const PRICES = {"STUN": 3, "BOOST": 3, "FREEZE": 5, "LENS": 4, "DECOY": 4, "CLOAK": 5}
+const PRICES = {"STUN": 3, "BOOST": 3, "FREEZE": 5, "ARROWS": 2, "DECOY": 4, "CLOAK": 5}
 const LESSONS = [
 	"He cannot see you. The statues tell him where you have been.",
 	"A pillar you light speaks of you every time you pass. A dark one keeps your secret.",
 	"The way out opens only for five lit pillars.",
-	"When his ring turns orange he is about to dash. Step aside and run while he stands spent.",
+	"When he shakes and his ring turns orange he is about to charge. Step aside; after the dash he is slow.",
 	"Purple means he has lost your trail. Do what he does not expect.",
 	"His slime fades in a minute. Faint slime is old news.",
 	"Press him long enough and he walks away. You get twenty quiet seconds.",
 	"He remembers how you walked last time. Walk another way.",
 	"In the Fen the ground slows you and hides his slime. In the Keep, running is loud.",
-	"Break a shrine and its place loses its rule. Break them all and he can bleed.",
+	"Beat a shrine's warden in its arena and that place loses its rule. Beat them all and he can bleed.",
 	"Wait at the way out with every shrine standing, and see what he does.",
 ]
 const RUNS = [["MAZE", 1, "run"], ["NEW CAVE", 2, "run"], ["DAILY CAVE", 3, "run"], ["PLAY AS BOB", 1, "bob"]]
+const ABOUT = {"MAZE": "THE HAND MADE MAZE   THE TUTORIAL", "NEW CAVE": "A NEW CAVE EVERY TIME",
+	"DAILY CAVE": "TODAY'S CAVE   THE SAME FOR EVERYONE", "PLAY AS BOB": "YOU ARE BOB   HUNT A TORCHBEARER YOU CANNOT SEE   T TELLS YOU WHERE THEY PASSED"}
 
 var taps: Array = []
 var purse: Label
@@ -80,7 +82,7 @@ func dossier() -> Array:
 func buy(kind: String) -> void:
 	if global.player_coins >= PRICES[kind]:
 		global.player_coins -= PRICES[kind]
-		global.loadout[kind] = global.loadout.get(kind, 0) + 1
+		global.loadout[kind] = global.loadout.get(kind, 0) + (5 if kind == "ARROWS" else 1)
 		global.save_progress()
 		refresh()
 
@@ -93,7 +95,7 @@ func refresh() -> void:
 	for r in RUNS:
 		if r[1] == global.map and r[2] == global.mode:
 			var best = global.daily_best.get(global.daily_key())
-			next.text = "NEXT   " + r[0] + ("   TODAY'S BEST %d s" % best if r[1] == 3 and best != null else "")
+			next.text = "NEXT   " + ABOUT[r[0]] + ("   TODAY'S BEST %d s" % best if r[1] == 3 and best != null else "")
 	purse.text = "COINS  %d" % global.player_coins
 	var packed := []
 	for kind in global.loadout:

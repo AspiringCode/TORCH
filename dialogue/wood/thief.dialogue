@@ -1,0 +1,9 @@
+~ start
+Thief: Psst. Your pillars are shouting your name all over the wood.
+Thief: I can put every one of them out. He loses your trail. Of course, so do you.
+- Put them out [if lit() > 0]
+	do snuff_all()
+	Thief: There. Dark as a pocket. You will have to light them again to leave.
+- No thanks
+	Thief: Your funeral. Probably literally.
+=> END

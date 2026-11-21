@@ -1,0 +1,31 @@
+~ start
+if chapter == 0:
+	Sir Reynald: Another torch in the Listening Wood. Sit a moment, before he hears you.
+	Sir Reynald: The stones here listen. Every pillar you light will tell him each time you walk past it.
+	- Who is "him"?
+		Sir Reynald: Bob. He was the first of us to carry a torch in here.
+		Sir Reynald: A boy who came in after his sister and never found the way out. The wood kept him, and made him slow, and patient, and hungry.
+		Sir Reynald: Nobody came back for him. So now nobody else gets out.
+	- How do I get out?
+		Sir Reynald: Light five pillars and the gate at the far end of the wood opens. Light more and he hears you more.
+	Sir Reynald: When his ring turns orange he is about to charge. Step aside.
+	Sir Reynald: Come back after he has caught you a time or two, and I will tell you more.
+elif chapter == 1:
+	Sir Reynald: Still alive. Good. Then hear the next part.
+	Sir Reynald: Bob's village had one torch that never went out. When his sister walked into the wood and did not come back, he took it and went after her.
+	Sir Reynald: The wood does not like light. It put his torch out, one pillar at a time, until he was a thing that hunts by what the stones whisper.
+	Sir Reynald: That is why he cannot see you. He only knows where you have been.
+elif chapter == 2:
+	Sir Reynald: The shrines. You have seen them.
+	Sir Reynald: The wardens under them were the wood's first travellers too. A golem from the Fen villages, a knight from the Keep. Bob was their friend.
+	Sir Reynald: Each warden is a lock on him. While they stand, a sword only staggers him. Break them all, and he can bleed.
+	Sir Reynald: But fighting is loud. When a warden falls, he hears it, and he comes.
+elif chapter == 3:
+	Sir Reynald: His sister found the way out, you know. Long ago. She waits by the gate still.
+	Sir Reynald: She never left. She is waiting for him.
+	Sir Reynald: Talk to her, if you reach the end.
+else:
+	Sir Reynald: There are three ways to end this, torchbearer.
+	Sir Reynald: Run, with five pillars lit. Fight, once every shrine is broken. Or wait by the gate with every shrine standing, and give him your light.
+	Sir Reynald: I tried running. Maybe you will choose better.
+=> END
