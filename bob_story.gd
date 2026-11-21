@@ -5,10 +5,20 @@ const NPCS = {"knight": "res://Scenes/knight.tscn", "gnome": "res://Scenes/gnome
 const TALK = "res://dialogue/wood/%s.dialogue"
 const PRICES = {"STUN": 3, "ARROWS": 2, "FREEZE": 5}
 const NEAR := 30.0
+const HOUSES = ["res://Art/generated/house_ruin.png", "res://Art/generated/house_ruin2.png"]
+const SIGN = "res://Art/generated/sign_post.png"
+const PAGES := 7
+const HOUSE_COUNT := 3
+const SIGN_COUNT := 6
+const SIGNS = ["WICK   THIS WAY", "MARA   COME HOME", "DO NOT LIGHT MORE THAN YOU NEED", "B   DAY 4   STILL LOOKING",
+	"THE STONES CAN HEAR YOU", "HOLT AND ALDO WENT IN HERE", "FEN ROAD   CLOSED", "WHEN HE SHAKES   GET OUT OF THE WAY",
+	"TURNED BACK HERE   T", "HE FOLLOWS WHERE YOU HAVE BEEN   NOT YOU", "PIP   IF FOUND   BRING TO THE PELLS"]
 
 var algo: Node
 var player: Node2D
 var people := {}
+var signs := []
+var houses := []
 var talking := false
 var said := ""
 var chapter := 0
@@ -37,17 +47,84 @@ func setup(dead_ends: Array, exit) -> void:
 		add_child(npc)
 		people[who] = npc
 
+func furnish(tiles: TileMap, avoid: Array) -> void:
+	var path := {}
+	for c in tiles.get_used_cells_by_id(0, 13):
+		path[c] = true
+	var at := func(c: Vector2i) -> Vector2: return tiles.to_global(tiles.map_to_local(c))
+	var taken: Array = avoid.duplicate() + people.values().map(func(n): return n.position)
+	var free := func(p: Vector2, gap: float) -> bool: return taken.all(func(q): return q.distance_to(p) > gap)
+	var cells := path.keys()
+	cells.shuffle()
+	var unread := range(PAGES).filter(func(i): return not global.pages_read.has(str(i)))
+	unread.shuffle()
+	var pages: Array = unread + range(PAGES).filter(func(i): return not (i in unread))
+	for c in cells:
+		if houses.size() >= HOUSE_COUNT:
+			break
+		var p: Vector2 = at.call(c)
+		if not free.call(p, 160.0) or range(-2, 3).any(func(dx): return range(-4, 0).any(func(dy): return path.has(c + Vector2i(dx, dy)))):
+			continue
+		var house := Sprite2D.new()
+		house.texture = load(HOUSES[houses.size() % HOUSES.size()])
+		house.scale = Vector2.ONE * 0.75
+		house.position = p + Vector2(0, -28)
+		house.z_index = 4
+		add_child(house)
+		taken.append(p)
+		houses.append([p, pages[houses.size()]])
+	var order: Array = cells.filter(func(c): return not path.has(c + Vector2i.LEFT) or not path.has(c + Vector2i.RIGHT))
+	order.sort_custom(func(a, b): return at.call(a).distance_to(player.global_position) < at.call(b).distance_to(player.global_position))
+	var first: int = (global.story * 2) % SIGNS.size()
+	for i in SIGN_COUNT:
+		for c in order.slice(order.size() * (i + 1) / (SIGN_COUNT + 1)):
+			var p: Vector2 = at.call(c)
+			if not free.call(p, 70.0):
+				continue
+			var post := Sprite2D.new()
+			post.texture = load(SIGN)
+			post.scale = Vector2.ONE * 0.75
+			post.position = p + Vector2(-6 if not path.has(c + Vector2i.LEFT) else 6, -6)
+			post.z_index = 4
+			add_child(post)
+			taken.append(p)
+			signs.append([p, SIGNS[(first + i) % SIGNS.size()]])
+			break
+
 func _process(_delta: float) -> void:
 	if talking or not is_instance_valid(player):
 		return
+	var here := player.global_position
 	for who in people:
-		if people[who].global_position.distance_to(player.global_position) < NEAR:
+		if people[who].global_position.distance_to(here) < NEAR:
 			algo.tutor.tip("npc")
-			global.hint = "W   TALK"
-			global.hint_until = Time.get_ticks_msec() / 1000.0 + 0.2
+			_hint("W   TALK")
 			if Input.is_action_just_pressed("interact"):
 				talk(who)
 			return
+	for s in signs:
+		if s[0].distance_to(here) < NEAR:
+			algo.tutor.tip("sign")
+			_hint("W   READ THE SIGN")
+			if Input.is_action_just_pressed("interact"):
+				algo.field.say(s[1], 4.0)
+			return
+	for h in houses:
+		if h[0].distance_to(here) < NEAR:
+			algo.tutor.tip("house")
+			_hint("W   LOOK INSIDE")
+			if Input.is_action_just_pressed("interact"):
+				read_house(h[1])
+			return
+
+func _hint(text: String) -> void:
+	global.hint = text
+	global.hint_until = Time.get_ticks_msec() / 1000.0 + 0.2
+
+func read_house(page: int) -> void:
+	global.pages_read[str(page)] = true
+	global.save_progress()
+	talk("houses", "page_%d" % page)
 
 func talk(file: String, title := "start", states := []) -> void:
 	if global.testing:
@@ -99,7 +176,7 @@ func snuff_all() -> void:
 		algo.enemy.give_up()
 		algo.enemy.path = []
 	said = "snuffed"
-	algo.field.say("EVERY PILLAR IS DARK   HE HAS LOST YOU", 4.0)
+	algo.field.say("ALL YOUR PILLARS ARE OUT   HE HAS LOST YOUR TRAIL", 4.0)
 
 func pay(n: int) -> bool:
 	if global.player_coins < n:
@@ -113,7 +190,7 @@ func point_the_way() -> void:
 		said = "no"
 		return
 	said = "pointed"
-	algo.field.say("THE WAY OUT LIES  " + algo.hud.bearing(algo.field.exit - player.global_position) + "  OF HERE", 6.0)
+	algo.field.say("THE GATE IS  " + algo.hud.bearing(algo.field.exit - player.global_position) + "  FROM HERE", 6.0)
 
 func lit() -> int:
 	return global.intersection_list.filter(func(p): return p.lit).size()

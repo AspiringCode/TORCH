@@ -1,31 +1,34 @@
 ~ start
 if chapter == 0:
-	Sir Reynald: Another torch in the Listening Wood. Sit a moment, before he hears you.
-	Sir Reynald: The stones here listen. Every pillar you light will tell him each time you walk past it.
-	- Who is "him"?
-		Sir Reynald: Bob. He was the first of us to carry a torch in here.
-		Sir Reynald: A boy who came in after his sister and never found the way out. The wood kept him, and made him slow, and patient, and hungry.
-		Sir Reynald: Nobody came back for him. So now nobody else gets out.
+	Sir Reynald: Keep your voice down. Sit, if you want. You look like you ran the whole way here.
+	Sir Reynald: See those pillars? Light one and it tells him every time you walk past it. Took me a while to work that out.
+	- Who's "him"?
+		Sir Reynald: Bob. Big snail, glowing shell. You'll know him when you see him.
+		Sir Reynald: He used to be a boy from Wick. That's the village under all these trees. His sister wandered in here, and he came in after her with the village torch.
+		Sir Reynald: He never came out. Something in the wood got into him. Now he walks these paths, and nobody else gets out either.
 	- How do I get out?
-		Sir Reynald: Light five pillars and the gate at the far end of the wood opens. Light more and he hears you more.
-	Sir Reynald: When his ring turns orange he is about to charge. Step aside.
-	Sir Reynald: Come back after he has caught you a time or two, and I will tell you more.
+		Sir Reynald: Light five pillars and the gate opens. It's out past the old houses.
+		Sir Reynald: Don't light more than you need, though. Every one is another pair of ears.
+	Sir Reynald: Oh, and if his ring goes orange, get out of the way. He charges.
+	Sir Reynald: Come find me after he's caught you once or twice. I'll tell you the rest.
 elif chapter == 1:
-	Sir Reynald: Still alive. Good. Then hear the next part.
-	Sir Reynald: Bob's village had one torch that never went out. When his sister walked into the wood and did not come back, he took it and went after her.
-	Sir Reynald: The wood does not like light. It put his torch out, one pillar at a time, until he was a thing that hunts by what the stones whisper.
-	Sir Reynald: That is why he cannot see you. He only knows where you have been.
+	Sir Reynald: You again. Still in one piece, then.
+	Sir Reynald: Wick had a torch in the square that never went out. Folk were proud of that.
+	Sir Reynald: One evening Mara, Bob's sister, went into the trees after a goat and didn't come back. Bob took the torch and went looking.
+	Sir Reynald: He lasted nine days before it went out. Some of his notes are still in the houses, if you poke around.
+	Sir Reynald: He can barely see now. He goes by what the stones tell him: where you were, and which way you went.
 elif chapter == 2:
-	Sir Reynald: The shrines. You have seen them.
-	Sir Reynald: The wardens under them were the wood's first travellers too. A golem from the Fen villages, a knight from the Keep. Bob was their friend.
-	Sir Reynald: Each warden is a lock on him. While they stand, a sword only staggers him. Break them all, and he can bleed.
-	Sir Reynald: But fighting is loud. When a warden falls, he hears it, and he comes.
+	Sir Reynald: You've seen the shrines, I take it.
+	Sir Reynald: The wardens under them were from Wick too. Holt the mason, who's mostly stone these days, and Captain Aldo from the old keep.
+	Sir Reynald: They were Bob's friends. They went in to fetch him, and the wood kept them to guard him.
+	Sir Reynald: While they're standing you can knock Bob back, but you can't really hurt him. Kill them and he can bleed.
+	Sir Reynald: Just know a fight like that is loud. He'll hear it end, and he'll come.
 elif chapter == 3:
-	Sir Reynald: His sister found the way out, you know. Long ago. She waits by the gate still.
-	Sir Reynald: She never left. She is waiting for him.
-	Sir Reynald: Talk to her, if you reach the end.
+	Sir Reynald: Mara got out, you know. Years ago. Found the gate by herself.
+	Sir Reynald: She never went home, though. She sits by the gate and waits for him.
+	Sir Reynald: If you get that far, talk to her. Be kind about it.
 else:
-	Sir Reynald: There are three ways to end this, torchbearer.
-	Sir Reynald: Run, with five pillars lit. Fight, once every shrine is broken. Or wait by the gate with every shrine standing, and give him your light.
-	Sir Reynald: I tried running. Maybe you will choose better.
+	Sir Reynald: The way I see it, you've got three choices.
+	Sir Reynald: Light five and run. Or kill both wardens, and then kill him. Or leave the shrines alone, wait for him at the gate, and hand him your torch.
+	Sir Reynald: I never could make up my mind. That's why I'm still sitting here.
 => END

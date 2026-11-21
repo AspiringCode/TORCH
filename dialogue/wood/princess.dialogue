@@ -1,14 +1,14 @@
 ~ start
-Princess: You have a torch. He always wanted one that would not go out.
+Mara: That's a good torch. He always wanted one that wouldn't go out.
 if shrines_standing() == 0:
-	Princess: You broke the wardens. He can bleed now. Do what you must. But he was my brother.
+	Mara: You killed the wardens, so he can be hurt now. I know what you're going to do. He's still my brother.
 elif lit() >= 5:
-	Princess: The gate is open. You can go.
-	Princess: Or wait here with every shrine still standing, and when he comes, give him your light.
+	Mara: The gate's open. You can go.
+	Mara: Or, if you leave the shrines alone and wait here with me... when he comes, give him your torch.
 else:
-	Princess: The gate wants five lit pillars. You have {{lit()}}.
+	Mara: The gate won't open until five pillars are lit. You've got {{lit()}}.
 - Who are you?
-	Princess: His sister. I walked in first. He came after me with the last torch our village had.
-	Princess: I found the way out. He never did. I have waited here ever since.
-- Goodbye
+	Mara: Mara. Bob's sister. I came in first. He came in after me with the torch from the square.
+	Mara: I found the way out. He didn't. So I wait.
+- Bye
 => END

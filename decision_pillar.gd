@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if inside and not lit:
-		global.hint = "W   LIGHT IT   HEALS YOU   BUT BOB WILL HEAR"
+		global.hint = "W   LIGHT IT   HEALS YOU   BUT IT TALKS TO BOB"
 		global.hint_until = Time.get_ticks_msec() / 1000.0 + 0.2
 		get_tree().call_group("tutor", "tip", "pillar")
 		if Input.is_action_just_pressed("interact"):

@@ -2,32 +2,36 @@ extends CanvasLayer
 
 const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
 const TIPS = {
-	"start": ["LIGHT FIVE PILLARS   THEN GET OUT",
-		"You are lost in the Listening Wood, and Bob hunts here.\nThe way out, the gold ring, stays shut until five torch pillars are lit.\nArrows move.  Shift runs.  E swings your sword.  W lights pillars and talks.\nT shows what the stones told you about Bob.  N shows your map."],
-	"pillar": ["A TORCH PILLAR",
-		"Press W to light it.  A lit pillar heals you, refills your breath,\nmakes your torch reach further and draws this part of your map.\nBut from now on it tells Bob every time you walk past.  Dark pillars keep quiet."],
-	"lit": ["THE WOOD HEARD THAT",
-		"Count your pillars at the top of the screen.  Five open the way out.\nLight the ones you need, and leave the rest dark."],
-	"item": ["YOU FOUND SOMETHING",
-		"Items wait in the bar on the right (keys Z X C S D).\nThe number under each says how many you hold and how long it lasts.\nWhile one works, a bar under the top line counts it down."],
+	"start": ["GET OUT OF THE WOOD",
+		"Bob is in here with you\nThe gate is the gold ring  It opens once five pillars are lit\nArrow keys move   Shift runs   E swings your sword\nW lights pillars  reads signs and talks to people\nT shows what the stones heard about Bob   N opens your map"],
+	"pillar": ["A PILLAR",
+		"Press W to light it\nYou get some health back  your breath refills and your torch gets a bit bigger\nThe catch is that a lit pillar tells Bob whenever you walk past it"],
+	"lit": ["ONE LIT",
+		"The count is at the top of the screen  You need five\nYou can light more  but each one is another stone telling on you"],
+	"item": ["YOU PICKED SOMETHING UP",
+		"Your items are the round buttons on the right  or Z X C S D\nThe number is how many you have\nTimed ones show a bar at the top while they last"],
 	"bob": ["THAT IS BOB",
-		"He only sees as far as his ring.  White: he is guessing.  Purple: you fooled him.\nRed: he has you.  Get out of the ring and keep going: he will guess where you went,\nfrom the way you were running.  Do not run the way he expects."],
-	"windup": ["HE IS CHARGING",
-		"When he shakes and his ring turns orange he is about to dash in a straight line.\nStep sideways.  After the dash he is slow for a moment: hit him or run."],
-	"lost": ["YOU SHOOK HIM OFF",
-		"He saw which way you were running, so that is where he looks first.\nTurn a corner he does not expect."],
-	"zone": ["A NEW PART OF THE WOOD",
-		"Each part has a rule while its shrine stands.  The rule is under its name.\nThe shrine's warden can be fought to break the rule."],
+		"He only sees as far as the ring around him\nWhite means he is guessing   Purple means he lost you   Red means he has you\nOnce you are out of the ring he guesses where you went\nfrom the way you were heading  So change direction"],
+	"windup": ["HE IS ABOUT TO CHARGE",
+		"Orange ring and shaking means he is going to dash straight at you\nStep to the side  He is slow for a second after  Hit him or get going"],
+	"lost": ["HE LOST YOU",
+		"He will look the way you were last running\nGo somewhere else"],
+	"zone": ["NEW AREA",
+		"Each area has a rule  written under its name\nIt lasts while the area has a shrine standing\nBeat the shrine warden and the rule is gone"],
 	"shrine": ["A SHRINE",
-		"Press W to challenge its warden.  A gate shuts behind you until one of you falls.\nWin and open the chest.  Bob hears the fight once it is over, and he comes."],
+		"W wakes its warden  You get locked in with it until one of you is dead\nThere is a chest if you win\nBob will hear the fight end  and he will come looking"],
 	"arena": ["THE WARDEN",
-		"Its health is the bar at the top.  E swings the sword up close.\nF shoots an arrow from afar, if you have any.  Keep moving."],
-	"exit": ["THE WAY OUT",
-		"It opens for five lit pillars.  The count is at the top of the screen."],
-	"npc": ["SOMEONE ELSE IS HERE",
-		"Stand close and press W to talk."],
-	"hunt": ["YOU ARE BOB NOW",
-		"Somewhere in the dark a torchbearer is walking to the way out.\nYou cannot see them.  Press T: the stones tell you which one they passed\nand which way they left it.  Catch them before they get out."],
+		"Its health is the bar at the top\nE to swing  F to shoot if you have arrows\nDo not stand still"],
+	"exit": ["THE GATE",
+		"It needs five lit pillars  Check the count at the top"],
+	"npc": ["SOMEONE IS HERE",
+		"Walk up to them and press W"],
+	"sign": ["A SIGN",
+		"Someone left this  Press W to read it\nPeople came through here before you  Some of what they wrote is useful"],
+	"house": ["AN EMPTY HOUSE",
+		"This was part of Wick  before the wood grew over it\nPress W at the door to look inside"],
+	"hunt": ["YOU ARE BOB",
+		"A torchbearer is walking to the gate  and you cannot see them\nPress T to hear which stone they passed last and which way they went\nCatch them before they get out"],
 }
 var queue := []
 var box := PanelContainer.new()
@@ -55,7 +59,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color.ORANGE)
 	body.add_theme_font_size_override("font_size", 28)
 	var go := Label.new()
-	go.text = "ENTER  OR  TAP  TO GO ON"
+	go.text = "ENTER OR TAP"
 	go.add_theme_font_override("font", FONT)
 	go.add_theme_font_size_override("font_size", 22)
 	go.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))

@@ -40,11 +40,11 @@ func _process(_delta):
 		var bob = get_tree().get_first_node_in_group("bob")
 		bob.give_up()
 		bob.frozen_until = max(bob.frozen_until, now + 0.3)
-		global.hint = "HE STOPS AT THE EDGE OF YOUR LIGHT   INTERACT TO HAND HIM THE TORCH"
+		global.hint = "HE STOPS WHERE YOUR LIGHT ENDS   W TO HAND HIM THE TORCH"
 		global.hint_until = now + 0.3
 	if Input.is_action_just_pressed("interact"):
 		if how == "locked":
-			global.hint = "THE WAY OUT NEEDS %d MORE LIT PILLARS" % missing()
+			global.hint = "%d MORE PILLARS AND THE GATE OPENS" % missing()
 			global.hint_until = now + 3.0
 			return
 		global.ending = how

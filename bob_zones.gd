@@ -1,8 +1,8 @@
 extends Node2D
 
-const NAMES = ["THE LANTERN WOOD", "THE DROWNED FEN", "THE HOLLOW KEEP"]
-const RULES = ["", "THE WET GROUND SLOWS YOU, NOT HIM", "HE HEARS YOU RUN"]
-const BROKEN = ["", "THE FEN DRAINS", "THE KEEP FALLS SILENT"]
+const NAMES = ["THE LISTENING WOOD", "THE DROWNED FEN", "THE HOLLOW KEEP"]
+const RULES = ["", "MUD SLOWS YOU DOWN   NOT HIM", "RUN HERE AND HE HEARS IT"]
+const BROKEN = ["", "THE FEN DRAINS", "THE KEEP GOES QUIET"]
 const TALK = ["", "fen", "keep"]
 const WARDENS = ["", "res://Scenes/golem.tscn", "res://Scenes/skeleton.tscn"]
 const BOSS_NAMES = ["", "THE FEN WARDEN   STONE GOLEM", "THE KEEP WARDEN   SKELETON KNIGHT"]
@@ -245,7 +245,7 @@ func end_fight(s: Dictionary) -> void:
 		algo.resting = 0.0
 		bob.set_stance("stalk")
 		bob.path = algo.brain.waypoints(algo.brain.find_path(algo.brain.nearest(bob.global_position), algo.brain.nearest(s.at))) + [s.at]
-	algo.field.say("BOB HEARD THE FIGHT   HE IS COMING", 5.0)
+	algo.field.say("THAT WAS LOUD   BOB IS ON HIS WAY", 5.0)
 	shake(0.4)
 
 func open_chest(s: Dictionary) -> void:
@@ -258,7 +258,7 @@ func open_chest(s: Dictionary) -> void:
 	algo.field.held[kind] += 1
 	global.player_coins += 3
 	player.health = global.player_health_inc
-	algo.field.say("THE CHEST   5 ARROWS   1 %s   3 COINS   AND YOUR WOUNDS CLOSE" % kind, 5.0)
+	algo.field.say("IN THE CHEST   5 ARROWS   A %s   3 COINS   YOU PATCH YOURSELF UP" % kind, 5.0)
 	create_tween().tween_property(self, "gate_drop", 0.0, 0.6)
 
 func _process(delta: float) -> void:
@@ -286,7 +286,7 @@ func _process(delta: float) -> void:
 	for s in shrines:
 		if s.state == "standing" and player.global_position.distance_to(s.at) < REACH:
 			algo.tutor.tip("shrine")
-			hint("W   WAKE THE WARDEN")
+			hint("W   TOUCH THE STONE")
 			if Input.is_action_just_pressed("interact"):
 				algo.story.talk("shrine", TALK[s.zone], [self])
 	var running: bool = zone == 2 and rule(2) and Input.is_action_pressed("sprint") and player.move_vector != Vector2.ZERO
@@ -315,7 +315,7 @@ func _fight() -> void:
 			chest.z_index = 4
 			add_child(chest)
 			s.chest = chest
-			algo.field.say("THE WARDEN FALLS   OPEN THE CHEST", 4.0)
+			algo.field.say("IT IS DOWN   GO OPEN THE CHEST", 4.0)
 	elif s.state == "won" and player.global_position.distance_to(s.center) < REACH:
 		hint("W   OPEN THE CHEST")
 		if Input.is_action_just_pressed("interact"):

@@ -4,8 +4,8 @@ const KINDS = ["STUN", "BOOST", "FREEZE", "DECOY", "CLOAK", "ARROWS"]
 const SCATTER = {"STUN": 4, "BOOST": 4, "FREEZE": 2, "DECOY": 2, "CLOAK": 2, "ARROWS": 4}
 const ICON = "res://Art/generated/icon_%s.png"
 const LASTS = {"STUN": 4.0, "BOOST": 4.0, "FREEZE": 10.0, "DECOY": 0.0, "CLOAK": 5.0, "ARROWS": 0.0}
-const SAYS = {"STUN": "STOPS BOB IF HE IS CLOSE", "BOOST": "YOU RUN MUCH FASTER", "FREEZE": "STOPS BOB ANYWHERE",
-	"DECOY": "A FAR STONE SAYS YOU PASSED", "CLOAK": "HE CANNOT SEE YOU", "ARROWS": "F SHOOTS ONE"}
+const SAYS = {"STUN": "STOPS BOB IF HE IS CLOSE", "BOOST": "YOU RUN FASTER", "FREEZE": "STOPS BOB ANYWHERE",
+	"DECOY": "A FAR OFF STONE LIES ABOUT YOU", "CLOAK": "HE CANNOT SEE YOU", "ARROWS": "F SHOOTS ONE"}
 const PICKUP := 14.0
 const STUN_RANGE := 220.0
 const QUIVER := 5
@@ -75,7 +75,7 @@ func use(kind: String) -> void:
 		say("BOB FROZEN")
 	elif kind == "DECOY":
 		if not decoy.call():
-			say("NOTHING NEAR TO FOOL HIM WITH")
+			say("NO STONE CLOSE ENOUGH TO USE")
 			return
 		say(SAYS.DECOY)
 	elif kind == "CLOAK":

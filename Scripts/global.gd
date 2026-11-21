@@ -43,10 +43,11 @@ var daily_best = {}
 var test_ghost = []
 var tips_seen = {}
 var story = 0
-const ENDINGS = {"escaped": "You got out.  Behind you the wood went on listening, and Bob went on looking.",
-	"slain": "Bob is gone.  His sister took your torch and carried it back into the wood, to find what was left of him.",
-	"led": "You waited, and gave him your light.  Bob walked out of the wood beside you, and his sister was there.",
-	"caught": "You caught the torchbearer.  Now you know how Bob feels."}
+var pages_read = {}
+const ENDINGS = {"escaped": "You made it out.  Bob is still in there, going round the same paths, looking for you.",
+	"slain": "Bob is dead.  Mara asked for your torch and went back in to bring him home.",
+	"led": "You gave him the torch.  He held it like he had forgotten how.  Mara was at the gate, and the three of you walked back to what is left of Wick.",
+	"caught": "Got them.  It is a long crawl back to your corner of the wood."}
 
 # Returns YYYY-MM-DD key used to seed the daily cave run
 func daily_key() -> String:
@@ -61,10 +62,11 @@ func _ready() -> void:
 			daily_best = saved.get("daily", {})
 			tips_seen = saved.get("tips", {})
 			story = int(saved.get("story", 0))
+			pages_read = saved.get("pages", {})
 
 func save_progress() -> void:
 	if not testing:
-		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best, "tips": tips_seen, "story": story}))
+		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best, "tips": tips_seen, "story": story, "pages": pages_read}))
 
 func bank(lit: int, won: bool) -> void:
 	var earned := lit + (5 if won else 0)

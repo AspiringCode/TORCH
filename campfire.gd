@@ -6,21 +6,21 @@ const Hud = preload("res://bob_hud.gd")
 const MEMORY = "user://bob_memory.json"
 const PRICES = {"STUN": 3, "BOOST": 3, "FREEZE": 5, "ARROWS": 2, "DECOY": 4, "CLOAK": 5}
 const LESSONS = [
-	"He cannot see you. The statues tell him where you have been.",
-	"A pillar you light speaks of you every time you pass. A dark one keeps your secret.",
-	"The way out opens only for five lit pillars.",
-	"When he shakes and his ring turns orange he is about to charge. Step aside; after the dash he is slow.",
-	"Purple means he has lost your trail. Do what he does not expect.",
-	"His slime fades in a minute. Faint slime is old news.",
-	"Press him long enough and he walks away. You get twenty quiet seconds.",
-	"He remembers how you walked last time. Walk another way.",
-	"In the Fen the ground slows you and hides his slime. In the Keep, running is loud.",
-	"Beat a shrine's warden in its arena and that place loses its rule. Beat them all and he can bleed.",
-	"Wait at the way out with every shrine standing, and see what he does.",
+	"He is mostly blind  He finds you by what the statues tell him",
+	"Lit pillars report you every time you walk by  Unlit ones do not",
+	"The gate needs five lit pillars",
+	"Orange ring and shaking means a charge is coming  Sidestep it and hit him while he gets his breath back",
+	"A purple ring means he lost you  He checks the way you were heading first",
+	"His slime dries in about a minute  so faint slime is old",
+	"Keep him chasing long enough and he gives up for a while  About twenty seconds",
+	"He remembers the routes you took in earlier runs  Mix it up",
+	"Mud in the Fen slows you down and hides his slime  In the Keep he can hear you run",
+	"Kill a shrine warden and that area loses its rule  Kill both and Bob can be hurt",
+	"Try waiting at the gate with both shrines still up  See what he does",
 ]
 const RUNS = [["MAZE", 1, "run"], ["NEW CAVE", 2, "run"], ["DAILY CAVE", 3, "run"], ["PLAY AS BOB", 1, "bob"]]
-const ABOUT = {"MAZE": "THE HAND MADE MAZE   THE TUTORIAL", "NEW CAVE": "A NEW CAVE EVERY TIME",
-	"DAILY CAVE": "TODAY'S CAVE   THE SAME FOR EVERYONE", "PLAY AS BOB": "YOU ARE BOB   HUNT A TORCHBEARER YOU CANNOT SEE   T TELLS YOU WHERE THEY PASSED"}
+const ABOUT = {"MAZE": "THE ORIGINAL MAZE   GOOD FOR LEARNING", "NEW CAVE": "A NEW CAVE EVERY TIME",
+	"DAILY CAVE": "TODAYS CAVE   SAME ONE FOR EVERYONE", "PLAY AS BOB": "HUNT A TORCHBEARER YOU CANNOT SEE   T TELLS YOU WHERE THEY PASSED"}
 
 var taps: Array = []
 var purse: Label
@@ -76,8 +76,8 @@ func dossier() -> Array:
 			brain.posterior = saved
 	var lines := []
 	for habit in brain.strongest(3):
-		lines.append("From %s you go to %s.  He is %d in 100 sure." % [Hud.pretty(habit[0]), Hud.pretty(habit[1]), int(habit[2] * 100)])
-	return lines if not lines.is_empty() else ["He does not know you yet."]
+		lines.append("From %s you usually go to %s  He is %d percent sure" % [Hud.pretty(habit[0]), Hud.pretty(habit[1]), int(habit[2] * 100)])
+	return lines if not lines.is_empty() else ["He does not know you yet"]
 
 func buy(kind: String) -> void:
 	if global.player_coins >= PRICES[kind]:
@@ -95,7 +95,7 @@ func refresh() -> void:
 	for r in RUNS:
 		if r[1] == global.map and r[2] == global.mode:
 			var best = global.daily_best.get(global.daily_key())
-			next.text = "NEXT   " + ABOUT[r[0]] + ("   TODAY'S BEST %d s" % best if r[1] == 3 and best != null else "")
+			next.text = "NEXT   " + ABOUT[r[0]] + ("   TODAYS BEST %d S" % best if r[1] == 3 and best != null else "")
 	purse.text = "COINS  %d" % global.player_coins
 	var packed := []
 	for kind in global.loadout:

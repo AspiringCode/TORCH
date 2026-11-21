@@ -1,14 +1,14 @@
 ~ start
-Glimwick: Coins for safety! Safety for coins! You have {{coins()}}.
+Glimwick: A customer! You've got {{coins()}} coins. Let's see what that buys you.
 - A stun, 3 coins [if coins() >= 3]
 	do buy("STUN")
-	Glimwick: Use it when he is close. Four seconds of peace.
+	Glimwick: Wait till he's right on top of you, then use it. You get about four seconds.
 - Five arrows, 2 coins [if coins() >= 2]
 	do buy("ARROWS")
-	Glimwick: Press F to shoot. Wardens hate them.
+	Glimwick: F to shoot. Save them for the wardens. They really don't like arrows.
 - A freeze, 5 coins [if coins() >= 5]
 	do buy("FREEZE")
-	Glimwick: It works on him wherever he is. Ten seconds.
-- Nothing today
-	Glimwick: Then mind the slime.
+	Glimwick: That one stops him wherever he is, for ten seconds. Pricey, I know.
+- Just looking
+	Glimwick: Suit yourself. Mind the slime.
 => END

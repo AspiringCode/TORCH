@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://dfwv8ndcp3rgd"
+path="res://.godot/imported/houses.dialogue-ca93a7ebe0358ab5f103703908b45e86.tres"
+
+[deps]
+
+source_file="res://dialogue/wood/houses.dialogue"
+dest_files=["res://.godot/imported/houses.dialogue-ca93a7ebe0358ab5f103703908b45e86.tres"]
+
+[params]
+
+defaults=true

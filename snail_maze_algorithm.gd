@@ -446,6 +446,8 @@ func _on_data_ready():
 		start_hunt()
 	else:
 		story.setup(global.landmark_list.map(func(n): return n.global_position), field.exit)
+		if tiles:
+			story.furnish(tiles, brain.pos.values() + zones.shrines.map(func(s): return s.at) + ([field.exit] if field.exit != null else []))
 		get_parent().add_child.call_deferred(story)
 		tutor.tip("start")
 	if FileAccess.file_exists(memory_path):
@@ -604,7 +606,7 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 		if heading.dot(seen_at.direction_to(brain.pos[n])) > heading.dot(seen_at.direction_to(brain.pos[best])):
 			best = n
 	enemy.path = [seen_at, brain.pos[best]]
-	field.say("BOB LOST YOU   HE THINKS YOU WENT " + hud.bearing(heading).split(" ")[1], 3.0)
+	field.say("HE LOST YOU   HE IS GUESSING YOU WENT " + hud.bearing(heading).split(" ")[1], 3.0)
 	tutor.tip("lost")
 
 func on_pillar_lit(_pillar) -> void:
@@ -612,7 +614,7 @@ func on_pillar_lit(_pillar) -> void:
 	player.sprint = 100
 	global.global_light += TORCH_GROWTH
 	var lit = global.intersection_list.filter(func(p): return p.lit).size()
-	field.say("PILLAR %d OF %d   +HEALTH   +BREATH   YOUR TORCH GROWS" % [lit, hud.exit_needs] if lit <= hud.exit_needs else "PILLAR LIT   +HEALTH   +BREATH   YOUR TORCH GROWS", 3.0)
+	field.say("PILLAR %d OF %d   HEALTH AND BREATH BACK   TORCH A BIT BIGGER" % [lit, hud.exit_needs] if lit <= hud.exit_needs else "ANOTHER ONE LIT   HE WILL HEAR THIS ONE TOO", 3.0)
 	tutor.tip("lit")
 
 func decoy() -> bool:
@@ -673,7 +675,7 @@ func start_hunt() -> void:
 	field.bob = ghost.prey
 	hud.bob = ghost.prey
 	hud.hunting = true
-	field.say("YOU ARE BOB   PRESS T TO HEAR THE STONES   CATCH THE TORCHBEARER BEFORE THEY GET OUT", 8.0)
+	field.say("YOU ARE BOB   T TO LISTEN TO THE STONES   GET THEM BEFORE THE GATE", 8.0)
 	tutor.enabled = true
 	tutor.tip("hunt")
 

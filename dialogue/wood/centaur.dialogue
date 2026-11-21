@@ -1,8 +1,9 @@
 ~ start
-Theros: I have walked this wood for a hundred years. I know where the way out lies.
-- Tell me, 2 coins [if coins() >= 2]
+Theros: Lost? Most people who make it this far are.
+Theros: I know where the gate is. Two coins and I'll tell you.
+- Here, 2 coins [if coins() >= 2]
 	do point_the_way()
-	Theros: Follow your torch. And do not walk the same way twice. He learns.
-- I will find it myself
-	Theros: Many have said so. One of them was Bob.
+	Theros: There. And try not to go back the way you came. He notices that.
+- I'll find it
+	Theros: Fair enough. Bob said that too, once.
 => END

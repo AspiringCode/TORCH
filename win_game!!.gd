@@ -2,7 +2,7 @@ extends CanvasLayer
 
 
 # Called when the node enters the scene tree for the first time.
-const TITLES = {"escaped": "YOU GOT OUT", "slain": "BOB IS GONE", "led": "YOU BROUGHT HIM HOME", "caught": "YOU CAUGHT THEM"}
+const TITLES = {"escaped": "YOU GOT OUT", "slain": "BOB IS GONE", "led": "YOU BROUGHT HIM HOME", "caught": "GOT THEM"}
 
 func _ready() -> void:
 	var art := "res://Art/generated/end_%s.png" % (global.ending if global.ending in TITLES else "escaped")

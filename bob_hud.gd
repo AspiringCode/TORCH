@@ -16,6 +16,7 @@ const ITEM_BUTTONS = {
 }
 const SWORD_AT := Vector2(-560, -230)
 const KEY_SIZE := 139.0
+const ITEM_SIZE = {"SWORD": 180.0, "STUN": 160.0, "ARROWS": 135.0, "FREEZE": 120.0, "BOOST": 110.0, "CLOAK": 100.0, "DECOY": 90.0}
 
 var bob: Node2D
 var player: Node2D
@@ -94,10 +95,10 @@ func _ready() -> void:
 	for kind in ITEM_BUTTONS:
 		var path: String = field.ICON % kind.to_lower()
 		var icon = load(path) if ResourceLoader.exists(path) else null
-		item_buttons[kind] = _touch(icon if icon else _kenney(26), ITEM_BUTTONS[kind], KEY_SIZE, kind, func(): field.use(kind))
+		item_buttons[kind] = _touch(icon if icon else _kenney(26), _centred(ITEM_BUTTONS[kind], kind), ITEM_SIZE[kind], kind, func(): field.use(kind))
 		corner.add_child(item_buttons[kind][0])
 	var sword_icon = load("res://Art/generated/icon_sword.png") if ResourceLoader.exists("res://Art/generated/icon_sword.png") else _kenney(26)
-	corner.add_child(_touch(sword_icon, SWORD_AT, KEY_SIZE, "SWORD", func(): player.do_attack())[0])
+	corner.add_child(_touch(sword_icon, _centred(SWORD_AT, "SWORD"), ITEM_SIZE["SWORD"], "SWORD", func(): player.do_attack())[0])
 	goal = _label("", 30)
 	goal.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	goal.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -162,6 +163,9 @@ func _label(text: String, size := 28) -> Label:
 	l.add_theme_font_override("font", FONT)
 	l.add_theme_font_size_override("font_size", size)
 	return l
+
+func _centred(at: Vector2, kind: String) -> Vector2:
+	return at + Vector2.ONE * (KEY_SIZE - ITEM_SIZE[kind]) / 2.0
 
 func _kenney(icon: int) -> Texture2D:
 	return load(SPRITES % ["transparent-dark/transparentDark", icon])
@@ -243,7 +247,7 @@ func _process(_delta: float) -> void:
 		item_buttons[kind][0].visible = field.held[kind] > 0
 	var now_s := Time.get_ticks_msec() / 1000.0
 	var lit: int = global.intersection_list.filter(func(p): return is_instance_valid(p) and p.lit).size()
-	goal.text = "" if hunting else "PILLARS LIT  %d / %d     %s" % [lit, exit_needs, "THE WAY OUT IS OPEN" if lit >= exit_needs else "THE WAY OUT IS SHUT"]
+	goal.text = "" if hunting else "PILLARS  %d / %d     %s" % [lit, exit_needs, "GATE OPEN" if lit >= exit_needs else "GATE SHUT"]
 	goal.add_theme_color_override("font_color", Color.GOLD if lit >= exit_needs else Color.WHITE)
 	banner.modulate.a = clamp((banner_until - now_s) / 0.8, 0.0, 1.0)
 	effects.queue_redraw()
