@@ -12,7 +12,7 @@ if chapter == 0:
 		Sir Reynald: Don't light more than you need, though. Every one is another pair of ears.
 	Sir Reynald: If his ring goes orange, get out of the way. He charges.
 	Sir Reynald: And whatever happens, don't let that torch go out.
-	Sir Reynald: Come find me after he's caught you once or twice. I'll tell you the rest.
+	Sir Reynald: Get out alive once and come back. I'll tell you the rest.
 elif chapter == 1:
 	Sir Reynald: You again. Torch still lit, I see.
 	Sir Reynald: Wick had a torch in the square that never went out. One evening Bob's sister Mara went into the trees after their goat and didn't come back. Bob took the square torch and went after her.

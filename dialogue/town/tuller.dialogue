@@ -1,0 +1,38 @@
+~ start
+if freed():
+	Nan Tuller: Bob's asleep in the Pell house. First time in years, Mara says. She won't leave his side.
+	Nan Tuller: Holt's already fixing the well, and Aldo keeps telling everyone it was his idea.
+	Nan Tuller: The wood's still out there, mind. It always wants someone walking those paths.
+	Nan Tuller: Keep your torch lit if you go back in. And come home.
+elif lights() == 0:
+	Nan Tuller: You came out of the trees? Nobody comes out of the trees.
+	Nan Tuller: This is Wick. What's left of it. That pillar in the square held our torch, until the Pell boy took it in after his sister.
+	Nan Tuller: It's been dusk here ever since. Folk left. My Jory went to the Fen. I stayed.
+	Nan Tuller: If he caught you, he dragged you out to the edge and left you. He does that. Never puts a torch out, that one.
+	Nan Tuller: Get out of there properly, with your torch still lit, and bring the light to the square. Every bit of it helps.
+elif lights() == 1:
+	Nan Tuller: You did it. First light that pillar's held since the Pell boy took the torch.
+	Nan Tuller: The Ashbys saw it from the road and came straight back. Look, their chimney's going.
+	Nan Tuller: Is old Reynald still sitting in there? He knows more about Bob than he lets on. Go and ask him.
+elif lights() == 2:
+	Nan Tuller: Two lights. Folk are walking in from the Fen just to look at it.
+	Nan Tuller: Holt's wife asked after him. He went in after the boy with the captain. Did you see any sign of them?
+	Nan Tuller: Reynald will tell you. He always does, a bit at a time.
+elif lights() == 3:
+	Nan Tuller: Three. You can read by the square again.
+	Nan Tuller: Someone swore they saw a girl sitting by the gate in there. Without a lamp.
+	Nan Tuller: If that's Mara Pell, she's been waiting a very long time.
+elif lights() == 4:
+	Nan Tuller: Four. One more and the square's as bright as it was before.
+	Nan Tuller: Ask Reynald what he'd do. Then do whatever you think is right.
+else:
+	Nan Tuller: The square's full. First time since the Pell boy took the torch.
+	Nan Tuller: There's light enough here now that nobody needs to carry one home.
+	Nan Tuller: So here's what I think. Go back in. Leave the wardens be. Wait for him at the gate, and when he comes, give him your torch.
+	Nan Tuller: Bring the Pell boy home. And his sister. And Holt and the captain, if there's anything left of them.
+=> END
+
+~ mara
+Mara: He doesn't remember much yet. He remembers the goat.
+Mara: Thank you for waiting for him. Nobody else ever did.
+=> END

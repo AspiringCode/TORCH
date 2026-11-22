@@ -18,7 +18,7 @@ func _process(delta):
 func _on_play_again_pressed():
 	if global.transport % 2 != 0:
 		global.grass_position = Vector2(8,82)
-	get_tree().change_scene_to_file("res://campfire.tscn")
+	get_tree().change_scene_to_file("res://Scenes/town.tscn")
 	
 
 func _on_quit_pressed():

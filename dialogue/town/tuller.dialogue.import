@@ -1,0 +1,15 @@
+[remap]
+
+importer="dialogue_manager_compiler_11"
+type="Resource"
+uid="uid://drxdnahujb7ge"
+path="res://.godot/imported/tuller.dialogue-d6008324a9e85f594e0686515d5d0ce5.tres"
+
+[deps]
+
+source_file="res://dialogue/town/tuller.dialogue"
+dest_files=["res://.godot/imported/tuller.dialogue-d6008324a9e85f594e0686515d5d0ce5.tres"]
+
+[params]
+
+defaults=true
