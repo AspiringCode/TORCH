@@ -29,7 +29,7 @@ const TIPS = {
 	"sign": ["A SIGN",
 		"Someone left this  Press W to read it\nPeople came through here before you  Some of what they wrote is useful"],
 	"house": ["AN EMPTY HOUSE",
-		"This was part of Wick  before the wood grew over it\nPress W at the door to look inside"],
+		"This was part of Wick  before the wood grew over it\nPress W at the door to go in  Someone left a page on the table"],
 	"hunt": ["YOU ARE BOB",
 		"A torchbearer is walking to the gate  and you cannot see them\nPress T to hear which stone they passed last and which way they went\nCatch them before they get out"],
 }

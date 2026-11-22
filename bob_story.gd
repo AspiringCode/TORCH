@@ -5,7 +5,7 @@ const NPCS = {"knight": "res://Scenes/knight.tscn", "gnome": "res://Scenes/gnome
 const TALK = "res://dialogue/wood/%s.dialogue"
 const PRICES = {"STUN": 3, "ARROWS": 2, "FREEZE": 5}
 const NEAR := 30.0
-const HOUSES = ["res://Art/generated/house_ruin.png", "res://Art/generated/house_ruin2.png"]
+const HOUSES = ["res://Art/generated/shack_a.png", "res://Art/generated/shack_b.png"]
 const SIGN = "res://Art/generated/sign_post.png"
 const PAGES := 7
 const HOUSE_COUNT := 3
@@ -20,6 +20,8 @@ var people := {}
 var signs := []
 var houses := []
 var talking := false
+var was_paused := false
+var shack := preload("res://bob_shack.gd").new()
 var said := ""
 var chapter := 0
 
@@ -67,13 +69,15 @@ func furnish(tiles: TileMap, avoid: Array) -> void:
 			continue
 		var house := Sprite2D.new()
 		house.texture = load(HOUSES[houses.size() % HOUSES.size()])
-		house.scale = Vector2.ONE * 0.75
-		house.offset.y = -32
+		house.offset.y = -house.texture.get_height() / 2.0
 		house.position = p + Vector2(0, -4)
 		house.z_index = 2
 		add_child(house)
 		taken.append(p)
 		houses.append([p, pages[houses.size()]])
+	if not houses.is_empty():
+		shack.story = self
+		add_child(shack)
 	var order: Array = cells.filter(func(c): return not path.has(c + Vector2i.LEFT) or not path.has(c + Vector2i.RIGHT))
 	order.sort_custom(func(a, b): return at.call(a).distance_to(player.global_position) < at.call(b).distance_to(player.global_position))
 	var first: int = (global.story * 2) % SIGNS.size()
@@ -114,9 +118,9 @@ func _process(_delta: float) -> void:
 	for h in houses:
 		if h[0].distance_to(here) < NEAR:
 			algo.tutor.tip("house")
-			_hint("W   LOOK INSIDE")
+			_hint("W   GO INSIDE")
 			if Input.is_action_just_pressed("interact"):
-				read_house(h[1])
+				shack.enter(h[1], h[0])
 			return
 
 func _hint(text: String) -> void:
@@ -135,6 +139,7 @@ func talk(file: String, title := "start", states := []) -> void:
 	if res == null:
 		return
 	talking = true
+	was_paused = get_tree().paused
 	get_tree().paused = true
 	DialogueManager.process_mode = Node.PROCESS_MODE_ALWAYS
 	var balloon = DialogueManager.show_example_dialogue_balloon(res, title, [self] + states)
@@ -143,7 +148,7 @@ func talk(file: String, title := "start", states := []) -> void:
 
 func _ended(_res) -> void:
 	talking = false
-	get_tree().paused = false
+	get_tree().paused = was_paused
 
 func _input(event: InputEvent) -> void:
 	if talking and event is InputEventScreenTouch:

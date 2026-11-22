@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://48p8h1xogyji"
-path="res://.godot/imported/house_ruin.png-dab81d5880af0abb54695aa77a176263.ctex"
+uid="uid://vomd2ws554ps"
+path="res://.godot/imported/parchment.png-14c105dde59be84545a3b549f0a43cfe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Art/generated/house_ruin.png"
-dest_files=["res://.godot/imported/house_ruin.png-dab81d5880af0abb54695aa77a176263.ctex"]
+source_file="res://Art/generated/parchment.png"
+dest_files=["res://.godot/imported/parchment.png-14c105dde59be84545a3b549f0a43cfe.ctex"]
 
 [params]
 
