@@ -39,7 +39,7 @@ func setup(dead_ends: Array, exit) -> void:
 		if not ends.is_empty():
 			spots[who] = ends.pop_front()
 	if exit != null:
-		spots["princess"] = exit + Vector2(-26, 10)
+		spots["princess"] = exit + Vector2(-90, 0)
 	for who in spots:
 		var npc = load(NPCS[who]).instantiate()
 		npc.collision_layer = 0

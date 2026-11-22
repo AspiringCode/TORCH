@@ -12,6 +12,7 @@ var page := -1
 var back := Vector2.ZERO
 var limits := []
 var dark: Color
+var came_in := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -29,6 +30,7 @@ func _ready() -> void:
 func enter(at_page: int, door: Vector2) -> void:
 	page = at_page
 	back = door
+	came_in = Engine.get_process_frames()
 	get_tree().paused = true
 	var player: Node2D = story.player
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -60,7 +62,7 @@ func leave() -> void:
 	get_tree().paused = false
 
 func _process(_delta: float) -> void:
-	if page < 0 or story.talking:
+	if page < 0 or story.talking or Engine.get_process_frames() == came_in:
 		return
 	var here: Vector2 = story.player.global_position
 	if here.distance_to(AWAY + TABLE) < NEAR:
