@@ -15,8 +15,8 @@ func _ready() -> void:
 		var title := Label.new()
 		title.text = TITLES.get(global.ending, "YOU GOT OUT")
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.position = Vector2(260, 760)
-		title.size = Vector2(1400, 110)
+		title.position = Vector2(80, 740)
+		title.size = Vector2(1020, 110)
 		title.add_theme_font_override("font", preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF"))
 		title.add_theme_font_size_override("font_size", 96)
 		title.add_theme_color_override("font_color", Color.GOLD)
@@ -25,9 +25,9 @@ func _ready() -> void:
 	line.text = global.last_run
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.position = Vector2(260, 880)
-	line.size = Vector2(1400, 160)
-	line.add_theme_font_size_override("font_size", 40)
+	line.position = Vector2(80, 860)
+	line.size = Vector2(1020, 200)
+	line.add_theme_font_size_override("font_size", 34)
 	add_child(line)
 
 

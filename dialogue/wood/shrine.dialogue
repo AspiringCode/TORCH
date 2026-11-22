@@ -1,6 +1,6 @@
 ~ fen
-The stone is cold and wet. Something big is asleep underneath it.
-While it sleeps, the mud slows you down and hides Bob's slime.
+The stone is cold and wet. A mason's mark is cut into the base, a little H.
+Something big and heavy is asleep underneath it. While it sleeps, the mud slows you down and hides Bob's slime.
 Wake it and a gate comes down behind you. Nobody leaves until one of you is dead.
 - Wake it
 	do enter_arena()
@@ -8,8 +8,8 @@ Wake it and a gate comes down behind you. Nobody leaves until one of you is dead
 => END
 
 ~ keep
-This stone is dry and dusty. Under it, something in armour is waiting.
-While it waits, Bob can hear you whenever you run.
+This stone is dry and dusty. A captain's badge is pressed into the top.
+Something in armour is waiting under it. While it waits, Bob can hear you whenever you run.
 Wake it and a gate comes down behind you. Nobody leaves until one of you is dead.
 - Wake it
 	do enter_arena()

@@ -1,34 +1,43 @@
 ~ start
 if chapter == 0:
-	Sir Reynald: Keep your voice down. Sit, if you want. You look like you ran the whole way here.
-	Sir Reynald: See those pillars? Light one and it tells him every time you walk past it. Took me a while to work that out.
+	Sir Reynald: Keep your voice down. You came in here with a light, and that makes you interesting to him.
+	Sir Reynald: See the pillars? Light one and your torch burns a bit brighter. Get it bright enough, five pillars, and the gate will open for you.
+	Sir Reynald: The catch is that every pillar you light tells him where you've been.
 	- Who's "him"?
 		Sir Reynald: Bob. Big snail, glowing shell. You'll know him when you see him.
-		Sir Reynald: He used to be a boy from Wick. That's the village under all these trees. His sister wandered in here, and he came in after her with the village torch.
-		Sir Reynald: He never came out. Something in the wood got into him. Now he walks these paths, and nobody else gets out either.
+		Sir Reynald: He used to be a boy from Wick. That's the village under all these trees.
+		Sir Reynald: This wood has one rule. If your light goes out in here, it keeps you, and it makes you the thing that hunts the next one. His went out nine days in.
 	- How do I get out?
-		Sir Reynald: Light five pillars and the gate opens. It's out past the old houses.
+		Sir Reynald: Five pillars, then the gate. It's out past the old houses.
 		Sir Reynald: Don't light more than you need, though. Every one is another pair of ears.
-	Sir Reynald: Oh, and if his ring goes orange, get out of the way. He charges.
+	Sir Reynald: If his ring goes orange, get out of the way. He charges.
+	Sir Reynald: And whatever happens, don't let that torch go out.
 	Sir Reynald: Come find me after he's caught you once or twice. I'll tell you the rest.
 elif chapter == 1:
-	Sir Reynald: You again. Still in one piece, then.
-	Sir Reynald: Wick had a torch in the square that never went out. Folk were proud of that.
-	Sir Reynald: One evening Mara, Bob's sister, went into the trees after a goat and didn't come back. Bob took the torch and went looking.
-	Sir Reynald: He lasted nine days before it went out. Some of his notes are still in the houses, if you poke around.
-	Sir Reynald: He can barely see now. He goes by what the stones tell him: where you were, and which way you went.
+	Sir Reynald: You again. Torch still lit, I see.
+	Sir Reynald: Wick had a torch in the square that never went out. One evening Bob's sister Mara went into the trees after their goat and didn't come back. Bob took the square torch and went after her.
+	Sir Reynald: There was already a hunter in here then. Whoever was lost before him.
+	Sir Reynald: On the ninth day Bob's torch went out. The wood let the old hunter go and took him instead.
+	Sir Reynald: Some of his notes are still in the houses, if you go in and look.
+	Sir Reynald: He can barely see now. He goes by the pillars: where you were, and which way you went.
 elif chapter == 2:
 	Sir Reynald: You've seen the shrines, I take it.
-	Sir Reynald: The wardens under them were from Wick too. Holt the mason, who's mostly stone these days, and Captain Aldo from the old keep.
-	Sir Reynald: They were Bob's friends. They went in to fetch him, and the wood kept them to guard him.
+	Sir Reynald: Holt the mason and Captain Aldo went in after Bob with lanterns. Theirs went out too.
+	Sir Reynald: The wood only needs one hunter. So it put those two under the stones to guard him.
 	Sir Reynald: While they're standing you can knock Bob back, but you can't really hurt him. Kill them and he can bleed.
-	Sir Reynald: Just know a fight like that is loud. He'll hear it end, and he'll come.
+	Sir Reynald: A fight like that is loud, mind. He'll hear it end, and he'll come.
+	Sir Reynald: And they were his friends. Kill them and he won't take anything from you ever again.
 elif chapter == 3:
-	Sir Reynald: Mara got out, you know. Years ago. Found the gate by herself.
-	Sir Reynald: She never went home, though. She sits by the gate and waits for him.
+	Sir Reynald: Mara's still in here, you know. She sits by the gate.
+	Sir Reynald: She went in without a lamp, so the wood had nothing to put out. It can't keep her.
+	Sir Reynald: But the gate only opens for a light, and she hasn't got one. So she waits for him.
 	Sir Reynald: If you get that far, talk to her. Be kind about it.
 else:
+	Sir Reynald: Me? I came in years ago to kill the hunter. I keep my lantern shuttered, so it's never gone out.
+	Sir Reynald: Then I found out the hunter was a boy. Couldn't do it. And I couldn't leave without lighting pillars, which brings him. So I sit.
 	Sir Reynald: The way I see it, you've got three choices.
-	Sir Reynald: Light five and run. Or kill both wardens, and then kill him. Or leave the shrines alone, wait for him at the gate, and hand him your torch.
+	Sir Reynald: Light five and run. Or kill both wardens, and then kill him.
+	Sir Reynald: Or leave the shrines alone, wait for him at the gate, and hold out your torch while it's still lit.
+	Sir Reynald: A light given to him, instead of one put out on him. It's the only thing I've ever heard of that undoes it.
 	Sir Reynald: I never could make up my mind. That's why I'm still sitting here.
 => END

@@ -44,10 +44,10 @@ var test_ghost = []
 var tips_seen = {}
 var story = 0
 var pages_read = {}
-const ENDINGS = {"escaped": "You made it out.  Bob is still in there, going round the same paths, looking for you.",
-	"slain": "Bob is dead.  Mara asked for your torch and went back in to bring him home.",
-	"led": "You gave him the torch.  He held it like he had forgotten how.  Mara was at the gate, and the three of you walked back to what is left of Wick.",
-	"caught": "Got them.  It is a long crawl back to your corner of the wood."}
+const ENDINGS = {"escaped": "You made it out and the gate shut behind you.  Bob is still in there going round the same paths.  Mara is still waiting by the gate.",
+	"slain": "Bob is dead and the paths are quiet.  Mara would not come out.  She stayed to bury her brother beside his friends.",
+	"led": "You held out your torch and he took it like he had forgotten how.  A boy stood there holding the light.  Holt and Aldo climbed out from under the shrines  and Mara walked home to Wick with her brother.",
+	"caught": "Got them.  Their light went out.  It is a long crawl back to your corner of the wood."}
 
 # Returns YYYY-MM-DD key used to seed the daily cave run
 func daily_key() -> String:
@@ -72,7 +72,7 @@ func bank(lit: int, won: bool) -> void:
 	var earned := lit + (5 if won else 0)
 	story += 1
 	player_coins += earned
-	var line: String = ENDINGS.get(ending, "You got out.") if won else "He caught you."
+	var line: String = ENDINGS.get(ending, "You got out.") if won else "He caught you.  Your torch went out."
 	if won and map == 3:
 		var secs := int(Time.get_ticks_msec() / 1000.0 - run_started)
 		if secs < int(daily_best.get(daily_key(), 1 << 30)):

@@ -1,14 +1,18 @@
 ~ start
-Mara: That's a good torch. He always wanted one that wouldn't go out.
+Mara: You've still got your light. Good. Don't let it go out in here.
 if shrines_standing() == 0:
-	Mara: You killed the wardens, so he can be hurt now. I know what you're going to do. He's still my brother.
-elif lit() >= 5:
-	Mara: The gate's open. You can go.
-	Mara: Or, if you leave the shrines alone and wait here with me... when he comes, give him your torch.
+	Mara: You killed Holt and Aldo. He'll never take anything from you now.
+	Mara: I know what you're going to do. He's still my brother.
 else:
-	Mara: The gate won't open until five pillars are lit. You've got {{lit()}}.
+	if lit() >= 5:
+		Mara: The gate will open for you. It won't for me. I never had a light.
+	else:
+		Mara: The gate only opens for a light that's bright enough. Five pillars. You've got {{lit()}}.
+	Mara: Or you could wait here with me. When he comes, don't run. Hold out your torch, still lit.
+	Mara: I think a light someone gives him is the only thing that can bring him back.
 - Who are you?
-	Mara: Mara. Bob's sister. I came in first. He came in after me with the torch from the square.
-	Mara: I found the way out. He didn't. So I wait.
+	Mara: Mara Pell. Bob's my brother. Our goat ran into the trees, and it wasn't dark yet, so I didn't take a lamp.
+	Mara: The wood can't take a light you never had. But the gate won't open for me either.
+	Mara: Bob came in after me with the square torch. I've been waiting for him to come this way ever since.
 - Bye
 => END
