@@ -5,7 +5,7 @@ if chapter == 0:
 	Sir Reynald: The catch is that every pillar you light tells him where you've been.
 	- Who's "him"?
 		Sir Reynald: Bob. Big snail, glowing shell. You'll know him when you see him.
-		Sir Reynald: He used to be a boy from Wick. That's the village under all these trees.
+		Sir Reynald: He used to be a boy from Wick. These ruins were its north end, before the trees took them.
 		Sir Reynald: This wood has one rule. If your light goes out in here, it keeps you, and it makes you the thing that hunts the next one. His went out nine days in.
 	- How do I get out?
 		Sir Reynald: Five pillars, then the gate. It's out past the old houses.
@@ -15,7 +15,7 @@ if chapter == 0:
 	Sir Reynald: Get out alive once and come back. I'll tell you the rest.
 elif chapter == 1:
 	Sir Reynald: You again. Torch still lit, I see.
-	Sir Reynald: Wick had a torch in the square that never went out. One evening Bob's sister Mara went into the trees after their goat and didn't come back. Bob took the square torch and went after her.
+	Sir Reynald: You'll have had Nan's half. Mara after the goat, Bob after Mara, the square torch in his hand. Here's the half she doesn't know.
 	Sir Reynald: There was already a hunter in here then. Whoever was lost before him.
 	Sir Reynald: On the ninth day Bob's torch went out. The wood let the old hunter go and took him instead.
 	Sir Reynald: Some of his notes are still in the houses, if you go in and look.

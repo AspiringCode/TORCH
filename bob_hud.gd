@@ -123,10 +123,12 @@ func _ready() -> void:
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.position.y -= 200
 	add_child(banner)
-	item_note = _label("")
-	item_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	item_note = _label("", 40)
+	item_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	item_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	item_note.position.y = 24
+	item_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	item_note.offset_top -= 170
+	item_note.offset_bottom -= 170
 	add_child(item_note)
 
 	glow.set_anchors_preset(Control.PRESET_FULL_RECT)

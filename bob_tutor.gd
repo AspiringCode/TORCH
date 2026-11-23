@@ -43,10 +43,7 @@ var shown := []
 func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.02, 0.02, 0.94)
-	style.border_color = Color.ORANGE
-	style.set_border_width_all(4)
+	var style: StyleBoxFlat = preload("res://sign_card.gd").board()
 	style.set_content_margin_all(28)
 	box.add_theme_stylebox_override("panel", style)
 	var col := VBoxContainer.new()
@@ -56,7 +53,7 @@ func _ready() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(l)
 	title.add_theme_font_size_override("font_size", 48)
-	title.add_theme_color_override("font_color", Color.ORANGE)
+	title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
 	body.add_theme_font_size_override("font_size", 28)
 	var go := Label.new()
 	go.text = "ENTER OR TAP"

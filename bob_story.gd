@@ -3,6 +3,7 @@ extends Node2D
 const NPCS = {"knight": "res://Scenes/knight.tscn", "gnome": "res://Scenes/gnome.tscn",
 	"thief": "res://Scenes/theif.tscn", "centaur": "res://Scenes/centaur.tscn", "princess": "res://Scenes/pwincess.tscn"}
 const TALK = "res://dialogue/wood/%s.dialogue"
+const Card = preload("res://sign_card.gd")
 const PRICES = {"STUN": 3, "ARROWS": 2, "FREEZE": 5}
 const NEAR := 30.0
 const HOUSES = ["res://Art/generated/shack_a.png", "res://Art/generated/shack_b.png"]
@@ -24,8 +25,10 @@ var was_paused := false
 var shack := preload("res://bob_shack.gd").new()
 var said := ""
 var chapter := 0
+var tiles: TileMap
 
-func setup(dead_ends: Array, exit) -> void:
+func setup(dead_ends: Array, exit, world: TileMap = null) -> void:
+	tiles = world
 	chapter = min(global.story, 4)
 	var ends := dead_ends.duplicate()
 	ends.sort_custom(func(a, b): return a.distance_to(player.global_position) < b.distance_to(player.global_position))
@@ -39,15 +42,35 @@ func setup(dead_ends: Array, exit) -> void:
 		if not ends.is_empty():
 			spots[who] = ends.pop_front()
 	if exit != null:
-		spots["princess"] = exit + Vector2(-90, 0)
+		spots["princess"] = beside(exit, 90.0)
 	for who in spots:
 		var npc = load(NPCS[who]).instantiate()
 		npc.collision_layer = 0
 		npc.collision_mask = 0
-		npc.position = spots[who] + Vector2(0, -6)
+		npc.position = (spots[who] if who == "princess" else beside(spots[who], 28.0)) + Vector2(0, -6)
 		npc.z_index = 2
 		add_child(npc)
 		people[who] = npc
+
+func beside(p: Vector2, gap: float) -> Vector2:
+	if tiles == null:
+		return p + Vector2(0, gap)
+	var pillars: Array = (global.landmark_list + global.intersection_list).map(func(n): return n.global_position)
+	var best := p + Vector2(0, gap)
+	var best_d := INF
+	var c0 := tiles.local_to_map(tiles.to_local(p))
+	var r := int(gap / 16.0) + 4
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var c := c0 + Vector2i(dx, dy)
+			if tiles.get_cell_source_id(0, c) != 13:
+				continue
+			var q := tiles.to_global(tiles.map_to_local(c))
+			var d := q.distance_to(p)
+			if d >= gap and d < best_d and pillars.all(func(o): return o.distance_to(q) >= 36.0):
+				best = q
+				best_d = d
+	return best
 
 func furnish(tiles: TileMap, avoid: Array) -> void:
 	var path := {}
@@ -113,7 +136,7 @@ func _process(_delta: float) -> void:
 			algo.tutor.tip("sign")
 			_hint("W   READ THE SIGN")
 			if Input.is_action_just_pressed("interact"):
-				algo.field.say(s[1], 4.0)
+				Card.open(self, s[1])
 			return
 	for h in houses:
 		if h[0].distance_to(here) < NEAR:
@@ -144,6 +167,7 @@ func talk(file: String, title := "start", states := []) -> void:
 	DialogueManager.process_mode = Node.PROCESS_MODE_ALWAYS
 	var balloon = DialogueManager.show_example_dialogue_balloon(res, title, [self] + states)
 	balloon.process_mode = Node.PROCESS_MODE_ALWAYS
+	Card.dress(balloon)
 	DialogueManager.dialogue_ended.connect(_ended, CONNECT_ONE_SHOT)
 
 func _ended(_res) -> void:

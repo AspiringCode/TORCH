@@ -7,7 +7,7 @@ func _ready() -> void:
 	var current_db := AudioServer.get_bus_volume_db(bus_idx)
 	$Control/menu/sound.value = db_to_linear(current_db)
 	var current_scene = get_tree().current_scene
-	if get_tree().current_scene.scene_file_path.ends_with("tutorialtwo.tscn"):
+	if get_tree().current_scene.scene_file_path.ends_with("town.tscn") and global.campfire_visits == 0:
 		$Control/sprintControl/Sprint.visible = true
 		$Control/quit/Quit.visible = true
 		$Control/interactControl/Interact.visible = true

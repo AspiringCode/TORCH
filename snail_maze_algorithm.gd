@@ -447,7 +447,7 @@ func _on_data_ready():
 	if global.mode == "bob":
 		start_hunt()
 	else:
-		story.setup(global.landmark_list.map(func(n): return n.global_position), field.exit)
+		story.setup(global.landmark_list.map(func(n): return n.global_position), field.exit, tiles)
 		if tiles:
 			story.furnish(tiles, brain.pos.values() + zones.shrines.map(func(s): return s.at) + ([field.exit] if field.exit != null else []))
 		get_parent().add_child.call_deferred(story)

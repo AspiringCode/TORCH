@@ -1,6 +1,7 @@
 extends Control
 
 const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
+const GREEN = preload("res://Menu Stuff/Play button.png")
 const Brain = preload("res://bob_brain.gd")
 const Hud = preload("res://bob_hud.gd")
 const MEMORY = "user://bob_memory.json"
@@ -26,6 +27,7 @@ var taps: Array = []
 var purse: Label
 var bag: Label
 var next: Label
+var run_buttons := []
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -61,7 +63,9 @@ func _ready() -> void:
 	var runs := HBoxContainer.new()
 	runs.add_theme_constant_override("separation", 16)
 	for r in RUNS:
-		runs.add_child(_button(r[0], choose.bind(r[1], r[2])))
+		var b := _button(r[0], choose.bind(r[1], r[2]))
+		run_buttons.append([b, r[1], r[2]])
+		runs.add_child(b)
 	box.add_child(runs)
 	next = _label("", 28)
 	box.add_child(next)
@@ -92,6 +96,8 @@ func choose(map: int, mode: String) -> void:
 	refresh()
 
 func refresh() -> void:
+	for rb in run_buttons:
+		rb[0].self_modulate = Color.WHITE if rb[1] == global.map and rb[2] == global.mode else Color(0.5, 0.5, 0.5)
 	for r in RUNS:
 		if r[1] == global.map and r[2] == global.mode:
 			var best = global.daily_best.get(global.daily_key())
@@ -119,6 +125,16 @@ func _button(text: String, pressed: Callable) -> Button:
 	b.text = text
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.custom_minimum_size = Vector2(0, 72)
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var skin := StyleBoxTexture.new()
+	skin.texture = GREEN
+	skin.region_rect = Rect2(16, 32, 75, 16)
+	skin.set_texture_margin_all(4)
+	skin.set_content_margin_all(18)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(state, skin)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, Color.WHITE)
 	b.add_theme_font_override("font", FONT)
 	b.add_theme_font_size_override("font_size", 30)
 	taps.append([b, pressed])
@@ -128,6 +144,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
 		for tap in taps:
 			if tap[0].get_global_rect().has_point(event.position):
+				ButtonFeel.flash(tap[0])
 				tap[1].call()
 				return
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_SPACE]:

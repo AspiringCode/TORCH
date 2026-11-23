@@ -54,7 +54,7 @@ scale = Vector2(2.53, 2.53)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_pgsoh")
 theme_override_font_sizes/font_size = 42
-text = "explore Map"
+text = "BACK TO WICK"
 
 [node name="Label2" type="Label" parent="TextureRect"]
 z_index = 3

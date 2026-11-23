@@ -4,12 +4,18 @@ if freed():
 	Nan Tuller: Holt's already fixing the well, and Aldo keeps telling everyone it was his idea.
 	Nan Tuller: The wood's still out there, mind. It always wants someone walking those paths.
 	Nan Tuller: Keep your torch lit if you go back in. And come home.
-elif lights() == 0:
-	Nan Tuller: You came out of the trees? Nobody comes out of the trees.
-	Nan Tuller: This is Wick. What's left of it. That pillar in the square held our torch, until the Pell boy took it in after his sister.
+elif arrived():
+	Nan Tuller: Off the ferry with a torch. You read my notice, then. I'd stopped thinking anyone would.
+	Nan Tuller: This is Wick, or what's left of it. That pillar in the square held our torch for a hundred years.
+	Nan Tuller: Nine years back the Pell girl, Mara, went into the wood after a goat. Her brother Bob took the torch off the pillar and went after her. Neither came back.
 	Nan Tuller: It's been dusk here ever since. Folk left. My Jory went to the Fen. I stayed.
-	Nan Tuller: If he caught you, he dragged you out to the edge and left you. He does that. Never puts a torch out, that one.
-	Nan Tuller: Get out of there properly, with your torch still lit, and bring the light to the square. Every bit of it helps.
+	Nan Tuller: Something hunts in that wood now. A big snail with a glowing shell. Some say it's him.
+	Nan Tuller: Light the old pillars in there, get out through the gate with your torch still burning, and bring that light back here to the square.
+	Nan Tuller: North road, past the last house. There's a campfire at the edge of the trees. Rest there first.
+elif lights() == 0:
+	Nan Tuller: Back already, and no light with you.
+	Nan Tuller: He caught you, didn't he? He drags folk to the edge of the wood and leaves them. Never puts a torch out, that one. Odd, for a monster.
+	Nan Tuller: Five lit pillars opens the gate. Get out that way, torch still burning, and the light comes home with you.
 elif lights() == 1:
 	Nan Tuller: You did it. First light that pillar's held since the Pell boy took the torch.
 	Nan Tuller: The Ashbys saw it from the road and came straight back. Look, their chimney's going.
