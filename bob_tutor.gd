@@ -21,7 +21,7 @@ const TIPS = {
 	"shrine": ["A SHRINE",
 		"W wakes its warden  You get locked in with it until one of you is dead\nThere is a chest if you win\nBob will hear the fight end  and he will come looking"],
 	"arena": ["THE WARDEN",
-		"Its health is the bar at the top\nE to swing  F to shoot if you have arrows\nDo not stand still"],
+		"Its health is the bar at the top\nE to swing  F to shoot if you have arrows\nStun  freeze  cloak or decoy hold it still and harmless for a while"],
 	"exit": ["THE GATE",
 		"It needs five lit pillars  Check the count at the top"],
 	"npc": ["SOMEONE IS HERE",
