@@ -8,6 +8,8 @@ const SAYS = {"STUN": "STOPS BOB IF HE IS CLOSE", "BOOST": "YOU RUN FASTER", "FR
 	"DECOY": "A FAR OFF STONE LIES ABOUT YOU", "CLOAK": "HE CANNOT SEE YOU", "ARROWS": "F SHOOTS ONE"}
 const PICKUP := 14.0
 const STUN_RANGE := 220.0
+const BOSS_SAYS = {"STUN": "THE WARDEN IS STUNNED", "FREEZE": "THE WARDEN IS FROZEN", "CLOAK": "THE WARDEN HAS LOST YOU", "DECOY": "THE WARDEN TURNS TO THE NOISE"}
+const HOLD := 4.0
 const QUIVER := 5
 const ARROW_SPEED := 360.0
 const ARROW_RANGE := 420.0
@@ -61,9 +63,20 @@ func use(kind: String) -> void:
 	if kind == "ARROWS":
 		shoot()
 		return
+	var t := now()
+	var w = warden()
+	if w and kind in BOSS_SAYS:
+		if kind == "STUN" and w.global_position.distance_to(player.global_position) > STUN_RANGE:
+			say("TOO FAR TO STUN")
+			return
+		var secs: float = LASTS[kind] if kind in ["STUN", "FREEZE"] else HOLD
+		w.set_meta("still_until", max(float(w.get_meta("still_until", 0.0)), t + secs))
+		say(BOSS_SAYS[kind])
+		active[kind] = [t, t + secs]
+		held[kind] -= 1
+		return
 	if not is_instance_valid(bob):
 		return
-	var t := now()
 	if kind == "STUN":
 		if bob.global_position.distance_to(player.global_position) > STUN_RANGE:
 			say("TOO FAR TO STUN")
@@ -88,6 +101,11 @@ func use(kind: String) -> void:
 	if LASTS[kind] > 0.0:
 		active[kind] = [t, t + LASTS[kind]]
 	held[kind] -= 1
+
+func warden():
+	if zones and zones.fight != null and is_instance_valid(zones.fight.warden) and zones.fight.warden.is_alive:
+		return zones.fight.warden
+	return null
 
 func shoot() -> void:
 	var dir: Vector2 = {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP}.get(player.current_dir, Vector2.DOWN)

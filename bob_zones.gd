@@ -306,7 +306,16 @@ func _fight() -> void:
 	if s.state == "fight":
 		if is_instance_valid(w) and w.is_alive:
 			w.player = player
-			w.player_chase = true
+			var still: bool = algo.field.now() < float(w.get_meta("still_until", 0.0))
+			w.player_chase = not still
+			w.modulate = Color(0.6, 0.8, 1.4) if still else Color.WHITE
+			if still:
+				player.golem_attack_cooldown = false
+				player.skeleton_attack_cooldown = false
+			elif w.get_meta("was_still", false):
+				player.golem_attack_cooldown = true
+				player.skeleton_attack_cooldown = true
+			w.set_meta("was_still", still)
 		else:
 			s.state = "won"
 			algo.hud.boss = null

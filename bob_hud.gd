@@ -7,16 +7,16 @@ const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE", KEY_S: "DECOY", KEY_D: "CLOAK", KEY_F: "ARROWS"}
 const SPRITES = "res://buttons/kenney_onscreen-controls/Sprites/%s%02d.png"
 const ITEM_BUTTONS = {
-	"ARROWS": Vector2(-545, -400),
+	"ARROWS": Vector2(-545, -440),
 	"STUN": Vector2(-380, -540),
 	"BOOST": Vector2(-730, -200),
 	"FREEZE": Vector2(-715, -370),
-	"DECOY": Vector2(-560, -570),
+	"DECOY": Vector2(-560, -585),
 	"CLOAK": Vector2(-211, -700),
 }
 const SWORD_AT := Vector2(-560, -230)
 const KEY_SIZE := 139.0
-const ITEM_SIZE = {"SWORD": 180.0, "STUN": 160.0, "ARROWS": 135.0, "FREEZE": 120.0, "BOOST": 110.0, "CLOAK": 100.0, "DECOY": 90.0}
+const ITEM_SIZE = {"SWORD": 220.0, "STUN": 160.0, "ARROWS": 135.0, "FREEZE": 120.0, "BOOST": 110.0, "CLOAK": 100.0, "DECOY": 90.0}
 
 var bob: Node2D
 var player: Node2D

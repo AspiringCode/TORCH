@@ -138,8 +138,8 @@ theme_override_fonts/font = ExtResource("2_188vw")
 text = "Sprint"
 
 [node name="sprint" type="TouchScreenButton" parent="Control/sprintControl"]
-position = Vector2(-403, -355)
-scale = Vector2(4.2375, 4.2375)
+position = Vector2(-333.5, -285.5)
+scale = Vector2(2.5, 2.5)
 texture_normal = ExtResource("3_3f6es")
 texture_pressed = ExtResource("3_a4yk5")
 
