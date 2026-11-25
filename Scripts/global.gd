@@ -28,6 +28,7 @@ var correctPredictions = 0
 var totalPredictions = 0
 var hint = ""
 var hint_until = 0.0
+var interact_at = -100000
 var caught = {}
 var map = 1
 

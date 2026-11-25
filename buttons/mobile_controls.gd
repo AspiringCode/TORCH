@@ -43,9 +43,18 @@ func _on_quit_pressed() -> void:
 	Input.action_press("quit")
 
 
+const INTERACT_GAP := 400
+
 func _on_interact_pressed() -> void:
+	var now := Time.get_ticks_msec()
+	if now - global.interact_at < INTERACT_GAP:
+		return
+	global.interact_at = now
 	Input.action_press("interact")
 	emit_signal("interact_button_pressed")
+
+func _on_interact_released() -> void:
+	Input.action_release("interact")
 
 
 func _on_sprint_released() -> void:

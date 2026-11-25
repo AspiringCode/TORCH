@@ -6,6 +6,7 @@ static var closed_at := -10
 
 var text := ""
 var opened := 0
+var opened_at := 0
 var was_paused := false
 
 static func board(color := Color(0.47, 0.31, 0.19), edge := Color(0.2, 0.12, 0.07)) -> StyleBoxFlat:
@@ -41,6 +42,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	showing = text
 	opened = Engine.get_process_frames()
+	opened_at = Time.get_ticks_msec()
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -77,6 +79,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var key: bool = event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
 	var tap: bool = (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed
+	tap = tap and Time.get_ticks_msec() - opened_at >= 400
 	if key or tap:
 		get_viewport().set_input_as_handled()
 		close()
@@ -86,5 +89,6 @@ func close() -> void:
 		return
 	showing = ""
 	closed_at = Engine.get_process_frames()
+	global.interact_at = Time.get_ticks_msec()
 	get_tree().paused = was_paused
 	queue_free()

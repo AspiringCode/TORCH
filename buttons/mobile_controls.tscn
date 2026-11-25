@@ -88,11 +88,10 @@ grow_horizontal = 0
 grow_vertical = 0
 
 [node name="interact" type="TouchScreenButton" parent="Control/interactControl"]
-position = Vector2(-211, -544)
+position = Vector2(-164, -511)
 scale = Vector2(1.7375, 1.7375)
 texture_normal = ExtResource("1_v200m")
 texture_pressed = ExtResource("10_nipa4")
-action = "interact"
 
 [node name="Interact" type="Label" parent="Control/interactControl"]
 z_index = 1
@@ -102,10 +101,10 @@ anchor_left = 0.021
 anchor_top = -0.354
 anchor_right = 1.121
 anchor_bottom = -0.108
-offset_left = -221.0
-offset_top = -594.0
-offset_right = -160.0
-offset_bottom = -580.0
+offset_left = -154.0
+offset_top = -549.0
+offset_right = -93.0
+offset_bottom = -535.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(2.53, 2.53)
@@ -133,10 +132,10 @@ anchor_left = 0.235
 anchor_top = -0.235
 anchor_right = 0.871
 anchor_bottom = -0.041
-offset_left = -314.4
-offset_top = -392.6
-offset_right = -293.84
-offset_bottom = -386.36
+offset_left = -175.4
+offset_top = -232.6
+offset_right = -154.84
+offset_bottom = -226.36
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(2.53, 2.53)
@@ -145,8 +144,8 @@ theme_override_fonts/font = ExtResource("2_188vw")
 text = "Sprint"
 
 [node name="sprint" type="TouchScreenButton" parent="Control/sprintControl"]
-position = Vector2(-333.5, -285.5)
-scale = Vector2(2.5, 2.5)
+position = Vector2(-217, -324)
+scale = Vector2(2.8625, 2.8625)
 texture_normal = ExtResource("3_3f6es")
 texture_pressed = ExtResource("3_a4yk5")
 
@@ -317,43 +316,45 @@ grow_horizontal = 0
 grow_vertical = 0
 
 [node name="Sword" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-600.5, -270.5)
+position = Vector2(-477, -240)
 scale = Vector2(0.859375, 0.859375)
 texture_normal = ExtResource("item_sword")
 
 [node name="Bow" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-543, -438)
+position = Vector2(-483, -391)
 scale = Vector2(0.527344, 0.527344)
 texture_normal = ExtResource("item_arrows")
 
 [node name="Stun" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-390.5, -550.5)
+position = Vector2(-341, -559)
 scale = Vector2(0.625, 0.625)
 texture_normal = ExtResource("item_stun")
 
 [node name="Boost" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-715.5, -185.5)
+position = Vector2(-632, -153)
 scale = Vector2(0.429688, 0.429688)
 texture_normal = ExtResource("item_boost")
 
 [node name="Freeze" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-705.5, -360.5)
+position = Vector2(-634, -313)
 scale = Vector2(0.46875, 0.46875)
 texture_normal = ExtResource("item_freeze")
 
 [node name="Decoy" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-535.5, -560.5)
+position = Vector2(-580, -443)
 scale = Vector2(0.351562, 0.351562)
 texture_normal = ExtResource("item_decoy")
 
 [node name="Cloak" type="TouchScreenButton" parent="Control/items"]
-position = Vector2(-191.5, -680.5)
+position = Vector2(-462, -524)
 scale = Vector2(0.390625, 0.390625)
 texture_normal = ExtResource("item_cloak")
 
 [connection signal="pressed" from="Control/quit" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="Control/sprintControl/sprint" to="." method="_on_sprint_pressed"]
 [connection signal="released" from="Control/sprintControl/sprint" to="." method="_on_sprint_released"]
+[connection signal="pressed" from="Control/interactControl/interact" to="." method="_on_interact_pressed"]
+[connection signal="released" from="Control/interactControl/interact" to="." method="_on_interact_released"]
 [connection signal="pressed" from="Control/menu_toggle_on" to="." method="_on_menu_toggle_on_pressed"]
 [connection signal="pressed" from="Control/menu/relocate" to="." method="_on_relocate_pressed"]
 [connection signal="value_changed" from="Control/menu/sound" to="." method="_on_sound_value_changed"]
