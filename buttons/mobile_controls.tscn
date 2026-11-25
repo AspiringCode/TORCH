@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://bd4ou07lrs03c"]
+[gd_scene load_steps=22 format=3 uid="uid://bd4ou07lrs03c"]
 
 [ext_resource type="Script" path="res://buttons/mobile_controls.gd" id="1_n17pr"]
 [ext_resource type="Texture2D" uid="uid://uapy0efgfbvs" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-dark/transparentDark27.png" id="1_v200m"]
@@ -13,6 +13,14 @@
 [ext_resource type="Texture2D" uid="uid://vsdurw0f0cyd" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-light/shadedLight47.png" id="12_taic0"]
 [ext_resource type="Texture2D" uid="uid://gbc2j1y5603o" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-dark/shadedDark13.png" id="13_jb5fr"]
 [ext_resource type="Texture2D" uid="uid://cruu2k20d0m6g" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-light/transparentLight29.png" id="15_7wbbp"]
+
+[ext_resource type="Texture2D" path="res://Art/generated/icon_sword.png" id="item_sword"]
+[ext_resource type="Texture2D" path="res://Art/generated/icon_arrows.png" id="item_arrows"]
+[ext_resource type="Texture2D" path="res://Art/generated/icon_stun.png" id="item_stun"]
+[ext_resource type="Texture2D" path="res://Art/generated/icon_boost.png" id="item_boost"]
+[ext_resource type="Texture2D" path="res://Art/generated/icon_freeze.png" id="item_freeze"]
+[ext_resource type="Texture2D" path="res://Art/generated/icon_decoy.png" id="item_decoy"]
+[ext_resource type="Texture2D" path="res://Art/generated/icon_cloak.png" id="item_cloak"]
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_7tepl"]
 color = Color(0.498039, 0, 0.0745098, 1)
@@ -298,6 +306,52 @@ scale = Vector2(2.53, 2.53)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_188vw")
 text = "If stuck (in Forest) Click Relocate"
+
+[node name="items" type="Control" parent="Control"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Sword" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-600.5, -270.5)
+scale = Vector2(0.859375, 0.859375)
+texture_normal = ExtResource("item_sword")
+
+[node name="Bow" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-543, -438)
+scale = Vector2(0.527344, 0.527344)
+texture_normal = ExtResource("item_arrows")
+
+[node name="Stun" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-390.5, -550.5)
+scale = Vector2(0.625, 0.625)
+texture_normal = ExtResource("item_stun")
+
+[node name="Boost" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-715.5, -185.5)
+scale = Vector2(0.429688, 0.429688)
+texture_normal = ExtResource("item_boost")
+
+[node name="Freeze" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-705.5, -360.5)
+scale = Vector2(0.46875, 0.46875)
+texture_normal = ExtResource("item_freeze")
+
+[node name="Decoy" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-535.5, -560.5)
+scale = Vector2(0.351562, 0.351562)
+texture_normal = ExtResource("item_decoy")
+
+[node name="Cloak" type="TouchScreenButton" parent="Control/items"]
+position = Vector2(-191.5, -680.5)
+scale = Vector2(0.390625, 0.390625)
+texture_normal = ExtResource("item_cloak")
 
 [connection signal="pressed" from="Control/quit" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="Control/sprintControl/sprint" to="." method="_on_sprint_pressed"]

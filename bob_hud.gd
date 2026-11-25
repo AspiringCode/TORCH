@@ -6,17 +6,6 @@ const LEAVE := 40.0
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 const ITEM_KEYS = {KEY_Z: "STUN", KEY_X: "BOOST", KEY_C: "FREEZE", KEY_S: "DECOY", KEY_D: "CLOAK", KEY_F: "ARROWS"}
 const SPRITES = "res://buttons/kenney_onscreen-controls/Sprites/%s%02d.png"
-const ITEM_BUTTONS = {
-	"ARROWS": Vector2(-545, -440),
-	"STUN": Vector2(-380, -540),
-	"BOOST": Vector2(-730, -200),
-	"FREEZE": Vector2(-715, -370),
-	"DECOY": Vector2(-560, -585),
-	"CLOAK": Vector2(-211, -700),
-}
-const SWORD_AT := Vector2(-560, -230)
-const KEY_SIZE := 139.0
-const ITEM_SIZE = {"SWORD": 220.0, "STUN": 160.0, "ARROWS": 135.0, "FREEZE": 120.0, "BOOST": 110.0, "CLOAK": 100.0, "DECOY": 90.0}
 
 var bob: Node2D
 var player: Node2D
@@ -89,16 +78,17 @@ func _ready() -> void:
 	add_child(panel)
 	add_child(_touch(_kenney(31), Vector2(8, 96), 80.0, "TABLE", func(): panel.visible = not panel.visible)[0])
 	add_child(_touch(_kenney(28), Vector2(8, 210), 80.0, "MAP", func(): map_toggle.call())[0])
-	var corner := Control.new()
-	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	add_child(corner)
-	for kind in ITEM_BUTTONS:
-		var path: String = field.ICON % kind.to_lower()
-		var icon = load(path) if ResourceLoader.exists(path) else null
-		item_buttons[kind] = _touch(icon if icon else _kenney(26), _centred(ITEM_BUTTONS[kind], kind), ITEM_SIZE[kind], kind, func(): field.use(kind))
-		corner.add_child(item_buttons[kind][0])
-	var sword_icon = load("res://Art/generated/icon_sword.png") if ResourceLoader.exists("res://Art/generated/icon_sword.png") else _kenney(26)
-	corner.add_child(_touch(sword_icon, _centred(SWORD_AT, "SWORD"), ITEM_SIZE["SWORD"], "SWORD", func(): player.do_attack())[0])
+	var items = player.get_node_or_null("MobileControls/Control/items") if player else null
+	if items:
+		items.visible = true
+		for b in items.get_children():
+			var kind: String = "ARROWS" if b.name == "Bow" else b.name.to_upper()
+			var caption := _caption(b, kind)
+			if kind == "SWORD":
+				b.pressed.connect(func(): player.do_attack())
+			else:
+				b.pressed.connect(func(): field.use(kind))
+				item_buttons[kind] = [b, caption]
 	goal = _label("", 30)
 	goal.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	goal.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -166,9 +156,6 @@ func _label(text: String, size := 28) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	return l
 
-func _centred(at: Vector2, kind: String) -> Vector2:
-	return at + Vector2.ONE * (KEY_SIZE - ITEM_SIZE[kind]) / 2.0
-
 func _kenney(icon: int) -> Texture2D:
 	return load(SPRITES % ["transparent-dark/transparentDark", icon])
 
@@ -178,11 +165,14 @@ func _touch(texture: Texture2D, at: Vector2, size: float, text: String, pressed:
 	b.position = at
 	b.scale = Vector2.ONE * size / b.texture_normal.get_width()
 	b.pressed.connect(pressed)
+	return [b, _caption(b, text)]
+
+func _caption(b: TouchScreenButton, text: String) -> Label:
 	var caption := _label(text, 24)
 	caption.scale = Vector2.ONE / b.scale.x
 	caption.position = Vector2(0, b.texture_normal.get_height() - 6)
 	b.add_child(caption)
-	return [b, caption]
+	return caption
 
 func fill() -> void:
 	tree.clear()
