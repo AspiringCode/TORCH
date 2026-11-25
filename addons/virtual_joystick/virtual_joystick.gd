@@ -160,6 +160,12 @@ func _update_joystick(touch_position: Vector2) -> void:
 		if output.y > 0:
 			Input.action_press(action_down, output.y)
 
+# A pop-up that pauses the game (a tip, a sign) hides the finger's release from a
+# paused stick, which then kept pushing after the pop-up closed: let go instead.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_reset()
+
 func _reset():
 	is_pressed = false
 	output = Vector2.ZERO

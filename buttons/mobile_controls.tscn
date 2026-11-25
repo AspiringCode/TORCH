@@ -13,14 +13,13 @@
 [ext_resource type="Texture2D" uid="uid://vsdurw0f0cyd" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-light/shadedLight47.png" id="12_taic0"]
 [ext_resource type="Texture2D" uid="uid://gbc2j1y5603o" path="res://buttons/kenney_onscreen-controls/Sprites/shaded-dark/shadedDark13.png" id="13_jb5fr"]
 [ext_resource type="Texture2D" uid="uid://cruu2k20d0m6g" path="res://buttons/kenney_onscreen-controls/Sprites/transparent-light/transparentLight29.png" id="15_7wbbp"]
-
-[ext_resource type="Texture2D" path="res://Art/generated/icon_sword.png" id="item_sword"]
-[ext_resource type="Texture2D" path="res://Art/generated/icon_arrows.png" id="item_arrows"]
-[ext_resource type="Texture2D" path="res://Art/generated/icon_stun.png" id="item_stun"]
-[ext_resource type="Texture2D" path="res://Art/generated/icon_boost.png" id="item_boost"]
-[ext_resource type="Texture2D" path="res://Art/generated/icon_freeze.png" id="item_freeze"]
-[ext_resource type="Texture2D" path="res://Art/generated/icon_decoy.png" id="item_decoy"]
-[ext_resource type="Texture2D" path="res://Art/generated/icon_cloak.png" id="item_cloak"]
+[ext_resource type="Texture2D" uid="uid://but1swfqnynr3" path="res://Art/generated/icon_arrows.png" id="item_arrows"]
+[ext_resource type="Texture2D" uid="uid://dky0at8hqbuac" path="res://Art/generated/icon_boost.png" id="item_boost"]
+[ext_resource type="Texture2D" uid="uid://d3456lmmjilkb" path="res://Art/generated/icon_cloak.png" id="item_cloak"]
+[ext_resource type="Texture2D" uid="uid://50o0vo00nyks" path="res://Art/generated/icon_decoy.png" id="item_decoy"]
+[ext_resource type="Texture2D" uid="uid://bmvxxklaenmor" path="res://Art/generated/icon_freeze.png" id="item_freeze"]
+[ext_resource type="Texture2D" uid="uid://dst60if0rcc0h" path="res://Art/generated/icon_stun.png" id="item_stun"]
+[ext_resource type="Texture2D" uid="uid://dgii76wb346lk" path="res://Art/generated/icon_sword.png" id="item_sword"]
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_7tepl"]
 color = Color(0.498039, 0, 0.0745098, 1)
@@ -308,7 +307,6 @@ theme_override_fonts/font = ExtResource("2_188vw")
 text = "If stuck (in Forest) Click Relocate"
 
 [node name="items" type="Control" parent="Control"]
-visible = false
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
