@@ -7,8 +7,8 @@ const DUSK := Color(0.3, 0.28, 0.4)
 const DAY := Color(1.0, 0.95, 0.85)
 const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
 const Card = preload("res://sign_card.gd")
-const NOTICE = "TORCHBEARER WANTED   WICK HAS SAT IN THE DARK NINE YEARS   BRING THE LIGHT BACK TO THE SQUARE   ASK FOR NAN TULLER"
-const PLAQUE = "THE TORCH OF WICK BURNED HERE   UNTIL BOB PELL CARRIED IT INTO THE WOOD   %d OF %d LIGHTS BROUGHT HOME"
+const NOTICE = "TORCHBEARER WANTED\n\nWick has sat in the dark for nine years. Our torch went into the wood with a boy who never came out, and the dusk has followed it everywhere since. It has reached the Fen now.\n\nIf you can carry a light, come up the lane to the square and ask for me. I can't pay you much. I can tell you everything I know.\n\nNan Tuller"
+const PLAQUE = "Here burned the torch of Wick, lit before anyone can remember, until Bob Pell carried it into the wood to bring his sister home.\n\nLights brought home: %d of %d."
 
 @onready var player: Node2D = $player
 @onready var square: Node2D = $Square

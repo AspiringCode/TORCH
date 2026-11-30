@@ -11,9 +11,9 @@ const SIGN = "res://Art/generated/sign_post.png"
 const PAGES := 7
 const HOUSE_COUNT := 3
 const SIGN_COUNT := 6
-const SIGNS = ["WICK   THIS WAY", "MARA   COME HOME", "DO NOT LIGHT MORE THAN YOU NEED", "B   DAY 4   STILL LOOKING",
-	"THE STONES CAN HEAR YOU", "HOLT AND ALDO WENT IN HERE", "WHATEVER YOU DO   DO NOT LET IT GO OUT", "WHEN HE SHAKES   GET OUT OF THE WAY",
-	"TURNED BACK HERE   T", "HE FOLLOWS WHERE YOU HAVE BEEN   NOT YOU", "PIP   IF FOUND   BRING TO THE PELLS"]
+const SIGNS = ["Wick, this way.", "Mara, come home. B.", "Don't light more than you need.", "Day 4. Still looking. B.",
+	"The stones can hear you.", "Holt and Aldo went in here.", "Whatever you do, don't let it go out.", "When he shakes, get out of the way.",
+	"Turned back here. T.", "He follows where you've been, not you.", "Pip. If found, bring to the Pells."]
 
 var algo: Node
 var player: Node2D

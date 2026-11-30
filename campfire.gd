@@ -1,27 +1,27 @@
 extends Control
 
-const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
+const FONT = preload("res://Art/Game Icons/superstar_memesbruh03.ttf")
 const GREEN = preload("res://Menu Stuff/Play button.png")
 const Brain = preload("res://bob_brain.gd")
 const Hud = preload("res://bob_hud.gd")
 const MEMORY = "user://bob_memory.json"
 const PRICES = {"STUN": 3, "BOOST": 3, "FREEZE": 5, "ARROWS": 2, "DECOY": 4, "CLOAK": 5}
 const LESSONS = [
-	"He is mostly blind  He finds you by what the statues tell him",
-	"Lit pillars report you every time you walk by  Unlit ones do not",
-	"The gate needs five lit pillars",
-	"Orange ring and shaking means a charge is coming  Sidestep it and hit him while he gets his breath back",
-	"A purple ring means he lost you  He checks the way you were heading first",
-	"His slime dries in about a minute  so faint slime is old",
-	"Keep him chasing long enough and he gives up for a while  About twenty seconds",
-	"He remembers the routes you took in earlier runs  Mix it up",
-	"Mud in the Fen slows you down and hides his slime  In the Keep he can hear you run",
-	"Kill a shrine warden and that area loses its rule  Kill both and Bob can be hurt",
-	"Try waiting at the gate with both shrines still up  See what he does",
+	"He's nearly blind. He finds you through what the stones tell him, so every pillar you light is another pair of ears.",
+	"A lit pillar tells him every time you walk past it. An unlit one keeps its mouth shut.",
+	"The gate won't open for fewer than five lit pillars. Decide which five before you light the first.",
+	"When his ring turns orange and he starts to shake, he's about to charge. Step aside, then hit him while he gets his breath back.",
+	"A purple ring means he's lost you. He searches the way you were heading first, so turn somewhere he won't expect.",
+	"His slime dries in about a minute. If the trail is faint, he passed a while ago.",
+	"Keep him chasing long enough and he tires of it. You'll have about twenty seconds before he comes looking again.",
+	"He remembers the routes you took on earlier runs. Go the same way every time and he'll be waiting for you.",
+	"Mud in the Fen slows you down and hides his slime. In the Keep, he can hear you running.",
+	"Kill a shrine warden and that part of the wood loses its rule. Kill both, and Bob can finally be hurt.",
+	"Next time, try waiting at the gate with both shrines still standing. See what he does.",
 ]
 const RUNS = [["MAZE", 1, "run"], ["NEW CAVE", 2, "run"], ["DAILY CAVE", 3, "run"], ["PLAY AS BOB", 1, "bob"]]
 const ABOUT = {"MAZE": "THE ORIGINAL MAZE   GOOD FOR LEARNING", "NEW CAVE": "A NEW CAVE EVERY TIME",
-	"DAILY CAVE": "TODAYS CAVE   SAME ONE FOR EVERYONE", "PLAY AS BOB": "HUNT A TORCHBEARER YOU CANNOT SEE   T TELLS YOU WHERE THEY PASSED"}
+	"DAILY CAVE": "TODAY'S CAVE, THE SAME ONE FOR EVERYONE", "PLAY AS BOB": "HUNT A TORCHBEARER YOU CAN'T SEE. T TELLS YOU WHERE THEY PASSED."}
 
 var taps: Array = []
 var purse: Label
@@ -80,8 +80,8 @@ func dossier() -> Array:
 			brain.posterior = saved
 	var lines := []
 	for habit in brain.strongest(3):
-		lines.append("From %s you usually go to %s  He is %d percent sure" % [Hud.pretty(habit[0]), Hud.pretty(habit[1]), int(habit[2] * 100)])
-	return lines if not lines.is_empty() else ["He does not know you yet"]
+		lines.append("From %s you usually go to %s. He is %d percent sure." % [Hud.pretty(habit[0]), Hud.pretty(habit[1]), int(habit[2] * 100)])
+	return lines if not lines.is_empty() else ["He doesn't know you yet."]
 
 func buy(kind: String) -> void:
 	if global.player_coins >= PRICES[kind]:
@@ -101,7 +101,7 @@ func refresh() -> void:
 	for r in RUNS:
 		if r[1] == global.map and r[2] == global.mode:
 			var best = global.daily_best.get(global.daily_key())
-			next.text = "NEXT   " + ABOUT[r[0]] + ("   TODAYS BEST %d S" % best if r[1] == 3 and best != null else "")
+			next.text = "NEXT   " + ABOUT[r[0]] + ("   TODAY'S BEST %d S" % best if r[1] == 3 and best != null else "")
 	purse.text = "COINS  %d" % global.player_coins
 	var packed := []
 	for kind in global.loadout:

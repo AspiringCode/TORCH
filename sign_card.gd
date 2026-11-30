@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
+const FONT = preload("res://Art/Game Icons/superstar_memesbruh03.ttf")
 static var showing := ""
 static var closed_at := -10
 
@@ -58,8 +58,14 @@ func _ready() -> void:
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 28)
 	board.add_child(lines)
-	lines.add_child(_label(text.replace("   ", "\n"), 56, Color(0.97, 0.91, 0.76)))
-	lines.add_child(_label("W   PUT IT DOWN", 26, Color(0.85, 0.72, 0.5)))
+	var words := _label(text, 56 if text.length() < 60 else 36, Color(0.97, 0.91, 0.76))
+	if text.length() >= 60:
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		words.custom_minimum_size.x = 1000
+		words.add_theme_constant_override("line_spacing", 8)
+	lines.add_child(words)
+	lines.add_child(_label("Tap, or press W, to put it down", 24, Color(0.85, 0.72, 0.5)))
 	await get_tree().process_frame
 	board.pivot_offset = board.size / 2.0
 	board.scale = Vector2.ONE * 0.15

@@ -5,13 +5,12 @@ if freed():
 	Nan Tuller: The wood's still out there, mind. It always wants someone walking those paths.
 	Nan Tuller: Keep your torch lit if you go back in. And come home.
 elif arrived():
-	Nan Tuller: Off the ferry with a torch. You read my notice, then. I'd stopped thinking anyone would.
-	Nan Tuller: This is Wick, or what's left of it. That pillar in the square held our torch for a hundred years.
-	Nan Tuller: Nine years back the Pell girl, Mara, went into the wood after a goat. Her brother Bob took the torch off the pillar and went after her. Neither came back.
-	Nan Tuller: It's been dusk here ever since. Folk left. My Jory went to the Fen. I stayed.
-	Nan Tuller: Something hunts in that wood now. A big snail with a glowing shell. Some say it's him.
-	Nan Tuller: Light the old pillars in there, get out through the gate with your torch still burning, and bring that light back here to the square.
-	Nan Tuller: North road, past the last house. There's a campfire at the edge of the trees. Rest there first.
+	Nan Tuller: Let me look at you. You've got Jory's chin, and his way of standing like the road owes you money. I wasn't sure he'd send anyone. I'm gladder than I can say that it's you.
+	Nan Tuller: You won't remember much of Wick. You were barely walking when your father took you over the water, back when that pillar still had its torch and the square was full every night.
+	Nan Tuller: Bob Pell carried it into the wood after his sister, and the dark has been following it ever since. Your father says it has reached the Fen now. Then it's reached all of us.
+	Nan Tuller: Something hunts in there. A great snail, with a shell that glows like the old torch used to. Some folk say it's the boy himself. I don't know what I believe any more.
+	Nan Tuller: There are old stone pillars in the wood. Light five of them and a gate opens. Walk out through it with your lantern still burning, and that light comes home to this square.
+	Nan Tuller: Take the north road, past the last house. There's a campfire where the trees start, and an old man who keeps it. Rest there first, and listen to him. He's been in further than anyone.
 elif lights() == 0:
 	Nan Tuller: Back already, and no light with you.
 	Nan Tuller: He caught you, didn't he? He drags folk to the edge of the wood and leaves them. Never puts a torch out, that one. Odd, for a monster.
