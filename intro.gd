@@ -10,7 +10,7 @@ const PAGES = [
 	"Nine summers ago, Mara Pell's goat slipped its rope and bolted for the trees. Mara ran after it with the sun still high, so she didn't bother with a lamp. She was eleven. She left a note on the table promising she'd be back before supper.",
 	"When night fell and the search parties turned back at the tree line, her brother Bob climbed the pillar and lifted down the torch. Nan Tuller begged him to wait for morning. He told her the torch never goes out, and he carried the whole town's light into the wood.",
 	"Neither of them came home. Without its torch, Wick sank into a dusk that never lifted. Gardens died, wells went sour, and one family after another loaded a cart and left. Two men went in after the boy with lanterns. In the spring, their wives boarded up the houses.",
-	"Something walks the wood now. It is huge and slow and almost blind, and its shell glows the colour the torch used to burn. It follows wherever light has been. It has never once put a torch out. It only drags people to the edge of the trees and leaves them there, as if it were looking for someone else.",
+	"Something walks the wood now: a dark, mysterious creature with an unending smile. It is huge and slow and almost blind, and it follows wherever light has been. It has never once put a torch out. It only drags people to the edge of the trees and leaves them there, still smiling, as if it were looking for someone else.",
 	"This autumn the dusk crossed the water to the Fen, where your father took you when you were small. Your grandmother Nan never left Wick, and her letter asked for a torchbearer. Your father put his old lantern in your hands and you on the last ferry. Bring the light out of the wood, or the dark takes the Fen next.",
 ]
 

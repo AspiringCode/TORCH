@@ -8,7 +8,7 @@ elif arrived():
 	Nan Tuller: Let me look at you. You've got Jory's chin, and his way of standing like the road owes you money. I wasn't sure he'd send anyone. I'm gladder than I can say that it's you.
 	Nan Tuller: You won't remember much of Wick. You were barely walking when your father took you over the water, back when that pillar still had its torch and the square was full every night.
 	Nan Tuller: Bob Pell carried it into the wood after his sister, and the dark has been following it ever since. Your father says it has reached the Fen now. Then it's reached all of us.
-	Nan Tuller: Something hunts in there. A great snail, with a shell that glows like the old torch used to. Some folk say it's the boy himself. I don't know what I believe any more.
+	Nan Tuller: Something hunts in there. A dark, mysterious creature with an unending smile. Some folk say it's the boy himself. I don't know what I believe any more.
 	Nan Tuller: There are old stone pillars in the wood. Light five of them and a gate opens. Walk out through it with your lantern still burning, and that light comes home to this square.
 	Nan Tuller: Take the north road, past the last house. There's a campfire where the trees start, and an old man who keeps it. Rest there first, and listen to him. He's been in further than anyone.
 elif lights() == 0:

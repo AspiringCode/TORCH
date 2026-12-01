@@ -31,11 +31,14 @@ each lit one heals you, but it also *tells* the wood where you are. And the wood
 has one keeper: whoever's light goes out in there becomes the thing that hunts the
 paths, blind, following every trace of light that has passed.
 
-The keeper before Bob was the "slime thing" his diary describes: a person once, with one
-boot still on. On the ninth day Bob's torch went out. The old keeper lay down and did
-not get up, and Bob took its place. He is the **snail**: huge, slow, nearly blind, with a
-dark cracked shell that still glows teal from the ember of Wick's torch inside it. He
-does not put torches out. He drags people to the edge of the wood and leaves them
+The keeper before Bob is the creature his diary describes: a person once, with one boot
+still on. On the ninth day Bob's torch went out. The old keeper lay down and did not get
+up, and Bob took its place. He is a **blob**: huge, slow, nearly blind, and smiling. He
+never stops smiling. He does not put torches out.
+
+**Never call him a snail.** Anyone who is not naming him as Bob calls him exactly "a dark,
+mysterious creature with an unending smile" (Pragyan, 2026-11-30: it is funny). The
+keepers are blobs in the art too. He drags people to the edge of the wood and leaves them
 there, because some part of him is still looking for his sister.
 
 ## How it can end
