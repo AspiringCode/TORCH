@@ -17,6 +17,7 @@ const PLAQUE = "Here burned the torch of Wick, lit before anyone can remember, u
 @onready var wood: Node2D = $ToTheWood
 @onready var notice: Node2D = $Notice
 @onready var houses: Array = $Houses.get_children()
+@onready var house_offsets: Array = houses.map(func(h): return h.offset)
 
 var hint: Label
 var talking := false
@@ -76,6 +77,7 @@ func _process(delta: float) -> void:
 	clock += delta
 	for i in houses.size():
 		houses[i].frame = int(clock * 8.0) % 8 if i <= lights() else 0
+		houses[i].offset = house_offsets[i] + Vector2(4 * houses[i].frame_coords.x, 16 * houses[i].frame_coords.y)
 	hint.text = said if clock < said_until else ""
 	if talking:
 		return
