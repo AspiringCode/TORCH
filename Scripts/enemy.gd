@@ -48,6 +48,8 @@ var lost_for := -1.0
 var last_seen := Vector2.ZERO
 var last_heading := Vector2.ZERO
 var lost_at := -100.0
+const SEARCH_MAX = 6.0
+var searching := false
 var base_scale := Vector2.ONE
 var dust := CPUParticles2D.new()
 
@@ -73,6 +75,47 @@ func give_up() -> void:
 	player = null
 	player_chase = false
 	lost_for = -1.0
+	searching = false
+
+const TREES = 1
+const SCENT_STEP = 10.0
+var scent: Array = []
+var stuck_for := 0.0
+var wedged := false
+
+func sniff() -> void:
+	if scent.is_empty() or scent[-1].distance_to(player.global_position) > SCENT_STEP:
+		scent.append(player.global_position)
+
+func clear_to(to: Vector2) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(global_position, to, TREES)
+	q.exclude = [get_rid(), player.get_rid()] if is_instance_valid(player) else [get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+func toward_player() -> Vector2:
+	if clear_to(player.global_position):
+		scent = [player.global_position]
+		return player.global_position
+	while scent.size() > 1 and (global_position.distance_to(scent[0]) < 4.0 or clear_to(scent[1])):
+		scent.pop_front()
+	return scent[0] if not scent.is_empty() else player.global_position
+
+func walk(to: Vector2, dist: float) -> void:
+	var want := global_position.direction_to(to) * minf(dist, global_position.distance_to(to))
+	var from := global_position
+	wedged = wedged and test_move(global_transform, Vector2.ZERO)
+	if wedged:
+		global_position += want
+		return
+	var c := move_and_collide(want)
+	if c:
+		move_and_collide(c.get_remainder().slide(c.get_normal()))
+	stuck_for = stuck_for + get_physics_process_delta_time() if global_position.distance_to(from) < 0.1 * want.length() else 0.0
+	if stuck_for > 0.6 and test_move(global_transform, Vector2.ZERO):
+		global_position = from + want
+
+func search_on() -> bool:
+	return searching and Time.get_ticks_msec() / 1000.0 - lost_at < SEARCH_MAX
 
 func set_stance(to: String) -> void:
 	if to != stance:
@@ -99,6 +142,7 @@ func _ready() -> void:
 	dust.color = Color(0.85, 0.75, 0.6, 0.8)
 	add_child(dust)
 	add_to_group("bob")
+	collision_mask = TREES
 	var wav := AudioStreamWAV.new()
 	# Synthesize a short procedural thud WAV for Bob's footsteps
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -146,7 +190,7 @@ func pose() -> void:
 	elif p == "lunge":
 		sprite.scale = base_scale * Vector2(1.35, 0.8)
 		sprite.modulate = Color(1.0, 0.3, 0.2)
-	elif not player_chase and now - lost_at < DROOP:
+	elif not player_chase and not search_on() and now - lost_at < DROOP:
 		sprite.scale = base_scale * Vector2(1.05, 0.85)
 		sprite.modulate = LOOK[stance].darkened(0.35)
 	else:
@@ -176,12 +220,13 @@ func _physics_process(delta):
 			lost_for += delta
 			if lost_for > GRACE:
 				lost_at = Time.get_ticks_msec() / 1000.0
-				path.push_front(last_seen)
+				path = scent.duplicate() if not scent.is_empty() else [last_seen]
 				patrol_speed = SEARCH_SPEED
-				lost_player.emit(last_seen, last_heading)
 				player = null
 				player_chase = false
 				lost_for = -1.0
+				searching = true
+				lost_player.emit(last_seen, last_heading)
 		$CollisionShape2D.disabled = phase() == "frozen"
 		if phase() == "frozen":
 			$AnimatedSprite2D.play("idle")
@@ -190,15 +235,16 @@ func _physics_process(delta):
 			if player_inattack_zone and phase() == "chase":
 				chase_clock = chase_time + WINDUP + LUNGE_TIME
 			var gap = position.distance_to(player.position)
+			sniff()
 			match phase():
 				"windup":
-					lunge_dir = position.direction_to(player.position)
+					lunge_dir = global_position.direction_to(toward_player())
 				"lunge":
-					position += lunge_dir * LUNGE_SPEED * delta
+					walk(global_position + lunge_dir * 100.0, LUNGE_SPEED * delta)
 				"recover":
-					position = position.move_toward(player.position, RECOVER_SPEED * delta)
+					walk(toward_player(), RECOVER_SPEED * delta)
 				_:
-					position = position.move_toward(player.position, clamp(gap / speed, CHASE_SPEED * delta, CHASE_MAX * delta))
+					walk(toward_player(), clamp(gap / speed, CHASE_SPEED * delta, CHASE_MAX * delta))
 			$AnimatedSprite2D.play("idle" if phase() == "windup" else "walk")
 			
 			# Flip the sprite based on the direction of movement
@@ -211,10 +257,18 @@ func _physics_process(delta):
 			$AnimatedSprite2D.play("idle")
 		elif not path.is_empty():
 			$AnimatedSprite2D.flip_h = path[0].x < global_position.x
-			var slump := 0.6 if Time.get_ticks_msec() / 1000.0 - lost_at < DROOP else 1.0
-			global_position = global_position.move_toward(path[0], patrol_speed * fed * slump * delta)
-			if global_position.is_equal_approx(path[0]):
+			var slump := 0.6 if not search_on() and Time.get_ticks_msec() / 1000.0 - lost_at < DROOP else 1.0
+			var step: float = patrol_speed * fed * slump * delta
+			var near := global_position.distance_to(path[0]) < 10.0
+			if not search_on() or (stuck_for > 1.0 and not near):
+				global_position = global_position.move_toward(path[0], step)
+			else:
+				walk(path[0], step)
+			if global_position.distance_to(path[0]) < 0.5 or (near and stuck_for > 0.1):
 				path.pop_front()
+				stuck_for = 0.0
+				if path.is_empty():
+					searching = false
 			$AnimatedSprite2D.play("walk")
 		else:
 			$AnimatedSprite2D.play("idle")  # Play idle animation if not chasing
@@ -226,11 +280,15 @@ func _physics_process(delta):
 
 # Called when a body enters the detection area, starts chasing the player
 func _on_detection_area_body_entered(body):
-	if is_alive and body.has_method("player") and stance != "rest" and Time.get_ticks_msec() / 1000.0 >= blind_until:
+	if is_alive and body.has_method("player") and Time.get_ticks_msec() / 1000.0 >= blind_until:
 		$PointLight2D.visible = true
+		searching = false
 		if not player_chase:
 			global.correctPredictions += 1
 			chase_clock = 0.0
+			scent = []
+			wedged = true
+		add_collision_exception_with(body)
 		player = body
 		player_chase = true
 		lost_for = -1.0
@@ -273,7 +331,7 @@ func struck(damage: int) -> void:
 		return
 	var hitter = get_parent().get_node_or_null("player")
 	if hitter:
-		global_position += hitter.global_position.direction_to(global_position) * KNOCKBACK
+		move_and_collide(hitter.global_position.direction_to(global_position) * KNOCKBACK)
 	if shrines_left > 0:
 		frozen_until = max(frozen_until, Time.get_ticks_msec() / 1000.0 + STAGGER)
 		return

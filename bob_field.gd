@@ -14,6 +14,7 @@ const QUIVER := 5
 const ARROW_SPEED := 360.0
 const ARROW_RANGE := 420.0
 const ARROW_DAMAGE := 15
+const ARROW_REACH := 12.0
 
 var bob: Node2D
 var player: Node2D
@@ -111,8 +112,25 @@ func shoot() -> void:
 	var dir: Vector2 = {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP}.get(player.current_dir, Vector2.DOWN)
 	if player.move_vector.length() > 0.2:
 		dir = player.move_vector.normalized()
+	var target = aim()
+	if target != null:
+		dir = player.global_position.direction_to(target)
 	flying.append({"at": player.global_position, "dir": dir, "left": ARROW_RANGE})
 	held.ARROWS -= 1
+
+func aim():
+	var best = null
+	for t in [bob, warden()]:
+		if is_instance_valid(t) and "is_alive" in t and t.is_alive and t.global_position.distance_to(player.global_position) <= ARROW_RANGE:
+			if best == null or t.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position):
+				best = t
+	if best == null:
+		return null
+	var at: Vector2 = best.global_position
+	return at + pace.get(best, Vector2.ZERO) * player.global_position.distance_to(at) / ARROW_SPEED
+
+var seen := {}
+var pace := {}
 
 func effects() -> Array:
 	var out := []
@@ -123,6 +141,11 @@ func effects() -> Array:
 	return out
 
 func _physics_process(delta: float) -> void:
+	for t in [bob, warden()]:
+		if is_instance_valid(t):
+			if seen.has(t):
+				pace[t] = pace.get(t, Vector2.ZERO).lerp(((t.global_position - seen[t]) / delta).limit_length(260.0), 0.2)
+			seen[t] = t.global_position
 	var space := get_world_2d().direct_space_state
 	for i in range(flying.size() - 1, -1, -1):
 		var a: Dictionary = flying[i]
@@ -130,6 +153,8 @@ func _physics_process(delta: float) -> void:
 		var ray := PhysicsRayQueryParameters2D.create(a.at, to)
 		ray.exclude = [player.get_rid()]
 		var hit := space.intersect_ray(ray)
+		if is_instance_valid(bob) and "is_alive" in bob and bob.is_alive and Geometry2D.get_closest_point_to_segment(bob.global_position, a.at, to).distance_to(bob.global_position) < ARROW_REACH:
+			hit = {"collider": bob}
 		a.left -= ARROW_SPEED * delta
 		a.at = to
 		if not hit.is_empty() or a.left <= 0.0:

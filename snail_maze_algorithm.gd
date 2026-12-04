@@ -45,9 +45,7 @@ const MENACE_NEAR = 1.0 / 25
 const MENACE_CHASE = 1.0 / 8
 const MENACE_FADE = 1.0 / 40
 const REST_TIME = 20.0
-const PEAK_HOLD = 6.0
 var menace := 0.0
-var peak := 0.0
 var resting := 0.0
 var met := false
 var fake := false
@@ -220,13 +218,16 @@ func _process(delta: float) -> void:
 func in_snail_captive_zone():
 	print("stop_snail")
 	halt = true
-	if resting <= 0.0:
+	if resting <= 0.0 and not enemy.search_on():
 		enemy.path = []
 
 func direct(delta: float) -> void:
 	if not is_instance_valid(enemy) or brain.pos.is_empty():
 		return
 	enemy.fed = 1.0 + FED * global.intersection_list.filter(func(p): return p.lit).size()
+	if resting > 0.0 and enemy.player_chase:
+		resting = 0.0
+		menace = 0.0
 	if resting > 0.0:
 		resting -= delta
 		if resting <= 0.0:
@@ -244,10 +245,8 @@ func direct(delta: float) -> void:
 			field.note_until = Time.get_ticks_msec() / 1000.0 + 4.0
 	var near = enemy.global_position.distance_to(player.global_position) < NEAR
 	menace = clamp(menace + delta * (MENACE_CHASE if enemy.player_chase else (MENACE_NEAR if near else -MENACE_FADE)), 0.0, 1.0)
-	peak = peak + delta if menace >= 1.0 else 0.0
-	if menace >= 1.0 and (not enemy.player_chase or peak > PEAK_HOLD):
+	if menace >= 1.0 and not enemy.player_chase and not enemy.search_on():
 		resting = REST_TIME
-		peak = 0.0
 		enemy.give_up()
 		var from = believed if lastNodeVisited != null else enemy.global_position
 		var far = brain.pos.keys()[0]
@@ -607,7 +606,7 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 	for n in brain.links[from]:
 		if heading.dot(seen_at.direction_to(brain.pos[n])) > heading.dot(seen_at.direction_to(brain.pos[best])):
 			best = n
-	enemy.path = [seen_at, brain.pos[best]]
+	enemy.path.append(brain.pos[best])
 	field.say("HE LOST YOU   HE IS GUESSING YOU WENT " + hud.bearing(heading).split(" ")[1], 3.0)
 	tutor.tip("lost")
 
@@ -731,7 +730,7 @@ func onNodeVisited(node):
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 
 func plan():
-	if not is_instance_valid(enemy) or resting > 0.0:
+	if not is_instance_valid(enemy) or resting > 0.0 or enemy.search_on():
 		return
 	if trust < HEDGE_BELOW and enemy.stance == "stalk":
 		field.note = "BOB LOST YOUR TRAIL"
