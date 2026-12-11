@@ -1,0 +1,72 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://comic.gd" id="1_cmc"]
+[ext_resource type="Texture2D" path="res://Art/story/comic_cover.png" id="2_cov"]
+[ext_resource type="StyleBoxFlat" path="res://ui/board.tres" id="3_brd"]
+[ext_resource type="FontFile" path="res://Art/Game Icons/superstar_memesbruh03.ttf" id="4_fnt"]
+
+[sub_resource type="AtlasTexture" id="Knight_Gnome"]
+atlas = ExtResource("2_cov")
+region = Rect2(120, 310, 380, 440)
+
+[sub_resource type="AtlasTexture" id="Centaur"]
+atlas = ExtResource("2_cov")
+region = Rect2(735, 300, 280, 440)
+
+[sub_resource type="AtlasTexture" id="Golem_Skeleton"]
+atlas = ExtResource("2_cov")
+region = Rect2(880, 180, 370, 580)
+
+[sub_resource type="AtlasTexture" id="Hero"]
+atlas = ExtResource("2_cov")
+region = Rect2(480, 180, 300, 570)
+
+[node name="Comic" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_cmc")
+pages = Array[Texture2D]([ExtResource("2_cov"), SubResource("Knight_Gnome"), SubResource("Centaur"), SubResource("Golem_Skeleton"), SubResource("Hero")])
+captions = Array[String](["A comic book, worn soft at the corners. THE BRAVE BAND, by Bob Pell.", "Sir Reynald, the bravest knight there ever was. Glimwick the gnome, who sells you things. Bob has written their names underneath in pencil.", "Theros the centaur. He always knows the way out.", "The Stone Golem and the Skeleton Knight. They guard the hero while he sleeps.", "On the back page, in pencil: \"If I ever get lost, whoever comes looking for me gets to be in the Brave Band. Mr Holt can be the golem. The captain can be the skeleton.\""])
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Middle" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Board" type="PanelContainer" parent="Middle"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("3_brd")
+
+[node name="Lines" type="VBoxContainer" parent="Middle/Board"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Picture" type="TextureRect" parent="Middle/Board/Lines"]
+custom_minimum_size = Vector2(1000, 620)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Middle/Board/Lines"]
+custom_minimum_size = Vector2(1000, 0)
+layout_mode = 2
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("4_fnt")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Turn" type="Label" parent="Middle/Board/Lines"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_fnt")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.85, 0.72, 0.5, 1)
+text = "Tap, or press W, to turn the page"
+horizontal_alignment = 1
