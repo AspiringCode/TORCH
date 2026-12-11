@@ -93,12 +93,11 @@ func _physics_process(delta):
 		increase_rad()
 		_check_for_victory_light()
 	# Handles the player's death when health drops to zero or below.
-	if health <= 0:
+	if health <= 0 and player_alive:
 		player_alive = false
 		health = 0
 		global.global_light = 1
-		on_death()
-		await get_tree().create_timer(1).timeout
+		await on_death()
 		global.grass_position = position
 		global.player_deaths += 1
 		get_tree().change_scene_to_file("res://Scenes/game_over.tscn")
@@ -382,9 +381,10 @@ func _on_regen_timer_timeout():
 
 # Plays the death animation and resets certain player attributes.
 func on_death():
-	var anim = $AnimatedSprite2D
 	global.player_damage = 15
-	anim.play("death")
+	var change = preload("res://story_change.tscn").instantiate()
+	add_child(change)
+	await change.finished
 
 # Increases the player's radius and other attributes when certain conditions are met.
 func increase_rad():
