@@ -274,7 +274,7 @@ func insert_bbcode(open_tag: String, close_tag: String = "") -> void:
 
 # Insert text at current caret position
 # Move Caret down 1 line if not => END
-func insert_text(text: String) -> void:
+func insert_snippet(text: String) -> void:  # was insert_text, which clashes with TextEdit.insert_text in Godot 4.3 and stopped the dialogue editor loading
 	if text != "=> END":
 		insert_text_at_caret(text+"\n")
 		set_caret_line(get_caret_line()+1)
