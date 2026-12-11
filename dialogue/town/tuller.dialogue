@@ -4,23 +4,29 @@ if freed():
 	Nan Tuller: Holt's already fixing the well, and Aldo keeps telling everyone it was his idea.
 	Nan Tuller: The wood's still out there, mind. It always wants someone walking those paths.
 	Nan Tuller: Keep your torch lit if you go back in. And come home.
+elif slain():
+	Nan Tuller: So he's gone. I saw it in your face before you said a word.
+	Nan Tuller: Mara came out once, at first light, for a spade. She wouldn't let anyone help her, and she went straight back in.
+	Nan Tuller: The square's lit, and I'm grateful. I only wish it had gone another way.
+	Nan Tuller: The wood's still out there. Somebody always ends up walking those paths. Keep your torch lit if you go back.
 elif arrived():
-	Nan Tuller: Let me look at you. You've got Jory's chin, and his way of standing like the road owes you money. I wasn't sure he'd send anyone. I'm gladder than I can say that it's you.
-	Nan Tuller: You won't remember much of Wick. You were barely walking when your father took you over the water, back when that pillar still had its torch and the square was full every night.
-	Nan Tuller: Bob Pell carried it into the wood after his sister, and the dark has been following it ever since. Your father says it has reached the Fen now. Then it's reached all of us.
-	Nan Tuller: Something hunts in there. A dark, mysterious creature with an unending smile. Some folk say it's the boy himself. I don't know what I believe any more.
+	Nan Tuller: Well, look at that. A stranger, off the last boat. Nobody's come to Wick on purpose in nine years.
+	Nan Tuller: Doubloons, is it? Your friends aren't wrong. Everyone who ever went into that wood dropped a coin or two. Keep whatever you find. I can't pay you more than that.
+	Nan Tuller: What I need is our torch back. Bob Pell carried it into the wood after his sister, and the dark has been following it ever since.
+	Nan Tuller: Something lives in there now. A great blue blob that never stops smiling. Some folk say it's the boy himself. I don't know what I believe any more.
 	Nan Tuller: There are old stone pillars in the wood. Light five of them and a gate opens. Walk out through it with your lantern still burning, and that light comes home to this square.
 	Nan Tuller: Take the north road, past the last house. There's a campfire where the trees start, and an old man who keeps it. Rest there first, and listen to him. He's been in further than anyone.
 elif lights() == 0:
 	Nan Tuller: Back already, and no light with you.
-	Nan Tuller: He caught you, didn't he? He drags folk to the edge of the wood and leaves them. Never puts a torch out, that one. Odd, for a monster.
+	Nan Tuller: He caught you, didn't he? You've got the look. Like you were somebody else for a while.
+	Nan Tuller: That's what he does. Folk wake up at the edge of the wood swearing they were a gnome, or a knight. Never puts a torch out, that one. Odd, for a monster.
 	Nan Tuller: Five lit pillars opens the gate. Get out that way, torch still burning, and the light comes home with you.
 elif lights() == 1:
 	Nan Tuller: You did it. First light that pillar's held since the Pell boy took the torch.
 	Nan Tuller: The Ashbys saw it from the road and came straight back. Look, their chimney's going.
 	Nan Tuller: Is old Reynald still sitting in there? He knows more about Bob than he lets on. Go and ask him.
 elif lights() == 2:
-	Nan Tuller: Two lights. Folk are walking in from the Fen just to look at it.
+	Nan Tuller: Two lights. Folk are rowing over the water just to look at it.
 	Nan Tuller: Holt's wife asked after him. He went in after the boy with the captain. Did you see any sign of them?
 	Nan Tuller: Reynald will tell you. He always does, a bit at a time.
 elif lights() == 3:
