@@ -1,25 +1,33 @@
 extends Node2D
+# Wick town hub: ferry arrival, NPC interactions, and smoke/lantern ambiance.
 
 const TALK = "res://dialogue/town/tuller.dialogue"
 const NEAR := 30.0
 const FULL := 5
 const DUSK := Color(0.3, 0.28, 0.4)
 const DAY := Color(1.0, 0.95, 0.85)
-const FONT = preload("res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF")
 const Card = preload("res://sign_card.gd")
-const NOTICE = "TORCHBEARER WANTED\n\nWick has sat in the dark for nine years. Our torch went into the wood with a boy who never came out, and the dusk has followed it everywhere since. It has reached the Fen now.\n\nIf you can carry a light, come up the lane to the square and ask for me. I can't pay you much. I can tell you everything I know.\n\nNan Tuller"
-const PLAQUE = "Here burned the torch of Wick, lit before anyone can remember, until Bob Pell carried it into the wood to bring his sister home.\n\nLights brought home: %d of %d."
+@export_multiline var notice := ""
+@export_multiline var plaque := ""
+@export_group("Words")
+@export var arrival_line := ""
+@export var home_line := ""
+@export var wick_line := ""
+@export var talk_prompt := ""
+@export var notice_prompt := ""
+@export var plaque_prompt := ""
+@export var wood_prompt := ""
 
 @onready var player: Node2D = $player
 @onready var square: Node2D = $Square
 @onready var tuller: Node2D = $Tuller
 @onready var mara: Node2D = $Mara
 @onready var wood: Node2D = $ToTheWood
-@onready var notice: Node2D = $Notice
+@onready var notice_board: Node2D = $Notice
 @onready var houses: Array = $Houses.get_children()
 @onready var house_offsets: Array = houses.map(func(h): return h.offset)
 
-var hint: Label
+@onready var hint: Label = $Words/Hint
 var talking := false
 var said := ""
 var said_until := 0.0
@@ -30,6 +38,9 @@ func lights() -> int:
 
 func freed() -> bool:
 	return global.freed
+
+func slain() -> bool:
+	return global.slain and not global.freed
 
 func arrived() -> bool:
 	return global.campfire_visits == 0
@@ -46,26 +57,15 @@ func _ready() -> void:
 		if i <= level:
 			houses[i].texture = load(houses[i].texture.resource_path.replace("_0.png", "_1.png"))
 	mara.visible = freed()
-	var layer := CanvasLayer.new()
-	hint = Label.new()
-	hint.add_theme_font_override("font", FONT)
-	hint.add_theme_font_size_override("font_size", 40)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.offset_top = -170
-	hint.offset_left = -700
-	hint.offset_right = 700
-	layer.add_child(hint)
-	add_child(layer)
 	if arrived():
 		player.global_position = $Arrival.global_position
-		say("ARROW KEYS OR THE STICK TO WALK   W TO READ AND TALK")
+		say(arrival_line)
 	elif global.story > global.square_seen:
-		say("YOU BROUGHT YOUR LIGHT HOME   THE SQUARE BURNS BRIGHTER")
+		say(home_line)
 		global.square_seen = global.story
 		global.save_progress()
 	else:
-		say("WICK")
+		say(wick_line)
 	if not arrived():
 		player.global_position = wood.global_position + Vector2(0, 40)
 
@@ -83,15 +83,15 @@ func _process(delta: float) -> void:
 		return
 	var here := player.global_position
 	if here.distance_to(tuller.global_position) < NEAR:
-		_prompt("W   TALK", talk.bind("start"))
+		_prompt(talk_prompt, talk.bind("start"))
 	elif mara.visible and here.distance_to(mara.global_position) < NEAR:
-		_prompt("W   TALK", talk.bind("mara"))
-	elif here.distance_to(notice.global_position) < NEAR:
-		_prompt("W   READ THE NOTICE", Card.open.bind(self, NOTICE))
+		_prompt(talk_prompt, talk.bind("mara"))
+	elif here.distance_to(notice_board.global_position) < NEAR:
+		_prompt(notice_prompt, Card.open.bind(self, notice))
 	elif here.distance_to(square.global_position) < NEAR + 10.0:
-		_prompt("W   READ THE PLAQUE", Card.open.bind(self, PLAQUE % [lights(), FULL]))
+		_prompt(plaque_prompt, Card.open.bind(self, plaque % [lights(), FULL]))
 	elif here.distance_to(wood.global_position) < NEAR + 10.0:
-		_prompt("W   INTO THE WOOD", func(): get_tree().change_scene_to_file("res://campfire.tscn"))
+		_prompt(wood_prompt, func(): get_tree().change_scene_to_file("res://campfire.tscn"))
 
 func _prompt(text: String, act: Callable) -> void:
 	if clock >= said_until:
@@ -105,9 +105,7 @@ func talk(title: String) -> void:
 	talking = true
 	get_tree().paused = true
 	DialogueManager.process_mode = Node.PROCESS_MODE_ALWAYS
-	var balloon = DialogueManager.show_example_dialogue_balloon(load(TALK), title, [self])
-	balloon.process_mode = Node.PROCESS_MODE_ALWAYS
-	Card.dress(balloon)
+	DialogueManager.show_dialogue_balloon_scene("res://ui/balloon.tscn", load(TALK), title, [self])
 	DialogueManager.dialogue_ended.connect(func(_r): talking = false; get_tree().paused = false, CONNECT_ONE_SHOT)
 
 func _input(event: InputEvent) -> void:

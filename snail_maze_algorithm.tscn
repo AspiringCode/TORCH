@@ -4,3 +4,10 @@
 
 [node name="SnailMazeAlgorithm" type="Node"]
 script = ExtResource("1_wvrtv")
+habit_note = "BOB   YOU ALWAYS GO FROM %s TO %s"
+lost_line = "HE LOST YOU   HE IS GUESSING YOU WENT %s"
+lit_line = "PILLAR %d OF %d   HEALTH AND BREATH BACK   TORCH A BIT BIGGER"
+extra_lit_line = "ANOTHER ONE LIT   HE WILL HEAR THIS ONE TOO"
+put_out_note = "HE PUT OUT A PILLAR"
+hunt_line = "YOU ARE BOB   T TO LISTEN TO THE STONES   GET THEM BEFORE THE GATE"
+lost_trail_note = "BOB LOST YOUR TRAIL"

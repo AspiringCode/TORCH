@@ -1,12 +1,97 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://intro.gd" id="1_intro"]
+[ext_resource type="Script" path="res://intro.gd" id="1_owgfd"]
+[ext_resource type="Texture2D" path="res://Art/story/panel_1.png" id="2_br3nh"]
+[ext_resource type="Shader" path="res://ui/shaders/intro_shade.gdshader" id="3_axuo7"]
+[ext_resource type="FontFile" path="res://Art/Game Icons/superstar_memesbruh03.ttf" id="4_bopvq"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yh74q"]
+shader = ExtResource("3_axuo7")
 
 [node name="Intro" type="Control"]
 layout_mode = 3
-anchors_preset = 15
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_intro")
+script = ExtResource("1_owgfd")
+pages = Array[String](["For a hundred years, the torch of Wick burned on its pillar in the village square. Fishermen steered home by it, and children were told that as long as it stayed lit, the wood to the north would keep to its own side of the road.", "Nine summers ago, Mara Pell's goat slipped its rope and bolted for the trees. Mara ran after it with the sun still high, so she didn't bother with a lamp. She was eleven. She left a note on the table promising she'd be back before supper.", "When night fell and the search parties turned back at the tree line, the torch on the pillar flared up bright as noon. It had seen where Mara went, and it called for her brother Bob until he climbed up and took it down. Nan Tuller begged him to wait for morning. He told her the torch would keep him safe, and he carried the whole town's light into the wood.", "Neither of them came home. Without its torch, Wick sank into a dusk that never lifted. Gardens died, wells went sour, and one family after another loaded a cart and left. Two men went in after the boy with lanterns. In the spring, their wives boarded up the houses.", "Something lives in the wood now: a great soft blue blob with a smile that never goes away. It is big and slow and nearly blind, and it follows wherever light has been. It has never once put a torch out. The ones it catches wake up at the edge of the trees, swearing they were somebody else for a while.", "Which brings us to you. Your friends swore there were doubloons in the wood behind Wick, and dared you to go and fetch some. So you got up before dawn, put on your bag, packed a lunch, and only just caught the last boat over the water. There is a notice on the jetty. Somebody in Wick wants a torchbearer."])
+type_speed = 42.0
+drift = 16.0
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Picture" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("2_br3nh")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_yh74q")
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Words" type="Label" parent="."]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 220.0
+offset_top = -290.0
+offset_right = -220.0
+offset_bottom = -70.0
+theme_override_constants/line_spacing = 10
+theme_override_fonts/font = ExtResource("4_bopvq")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+text = "For a hundred years, the torch of Wick burned on its pillar in the village square. Fishermen steered home by it, and children were told that as long as it stayed lit, the wood to the north would keep to its own side of the road."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="More" type="Label" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -56.0
+offset_right = 200.0
+theme_override_fonts/font = ExtResource("4_bopvq")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 0.55)
+text = "tap to go on"
+horizontal_alignment = 1
+
+[node name="Skip" type="Label" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 36.0
+offset_right = -48.0
+offset_bottom = 80.0
+theme_override_fonts/font = ExtResource("4_bopvq")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+text = "SKIP  >>"
+horizontal_alignment = 2
+
+[node name="Curtain" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

@@ -2,6 +2,8 @@ extends Area2D
 
 const EXIT_NEEDS = 5
 const MEET = 160.0
+@export var led_hint := "HE STOPS WHERE YOUR LIGHT ENDS   W TO HAND HIM THE TORCH"
+@export var locked_hint := "%d MORE PILLARS AND THE GATE OPENS"
 var entered = false
 @onready var label = $Label
 
@@ -40,11 +42,11 @@ func _process(_delta):
 		var bob = get_tree().get_first_node_in_group("bob")
 		bob.give_up()
 		bob.frozen_until = max(bob.frozen_until, now + 0.3)
-		global.hint = "HE STOPS WHERE YOUR LIGHT ENDS   W TO HAND HIM THE TORCH"
+		global.hint = led_hint
 		global.hint_until = now + 0.3
 	if Input.is_action_just_pressed("interact"):
 		if how == "locked":
-			global.hint = "%d MORE PILLARS AND THE GATE OPENS" % missing()
+			global.hint = locked_hint % missing()
 			global.hint_until = now + 3.0
 			return
 		global.ending = how

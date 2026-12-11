@@ -1,0 +1,33 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Menu Stuff/Play button.png" id="1_45wit"]
+[ext_resource type="StyleBox" path="res://ui/board.tres" id="2_7ae1f"]
+[ext_resource type="FontFile" path="res://Art/Game Icons/superstar_memesbruh03.ttf" id="3_fpn17"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lo3jn"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+texture = ExtResource("1_45wit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(16, 32, 75, 16)
+
+[resource]
+default_font = ExtResource("3_fpn17")
+default_font_size = 26
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/font_sizes/font_size = 30
+Button/styles/disabled = SubResource("StyleBoxTexture_lo3jn")
+Button/styles/focus = SubResource("StyleBoxTexture_lo3jn")
+Button/styles/hover = SubResource("StyleBoxTexture_lo3jn")
+Button/styles/normal = SubResource("StyleBoxTexture_lo3jn")
+Button/styles/pressed = SubResource("StyleBoxTexture_lo3jn")
+Label/colors/font_color = Color(0.97, 0.91, 0.76, 1)
+PanelContainer/styles/panel = ExtResource("2_7ae1f")

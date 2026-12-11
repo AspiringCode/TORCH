@@ -1,0 +1,177 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://bob_tutor.gd" id="1_hrn8k"]
+[ext_resource type="Script" path="res://tip.gd" id="2_2rer0"]
+[ext_resource type="FontFile" path="res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF" id="3_8gnsh"]
+[ext_resource type="FontFile" path="res://Art/Game Icons/superstar_memesbruh03.ttf" id="4_bfysf"]
+
+[sub_resource type="Resource" id="Resource_0d0v2"]
+script = ExtResource("2_2rer0")
+key = "start"
+title = "GET OUT OF THE WOOD"
+body = "Bob is in here with you.
+The gate is the gold ring, and it opens once five pillars are lit.
+Arrow keys move, Shift runs and E swings your sword.
+W lights pillars, reads signs and talks to people.
+T shows what the stones heard about Bob, and N opens your map."
+
+[sub_resource type="Resource" id="Resource_k58e6"]
+script = ExtResource("2_2rer0")
+key = "pillar"
+title = "A PILLAR"
+body = "Press W to light it.
+You get some health back, your breath refills and your torch grows a little.
+The catch: a lit pillar tells Bob every time you walk past it."
+
+[sub_resource type="Resource" id="Resource_4daaf"]
+script = ExtResource("2_2rer0")
+key = "lit"
+title = "ONE LIT"
+body = "The count is at the top of the screen. You need five.
+You can light more, but each one is another stone telling on you."
+
+[sub_resource type="Resource" id="Resource_hmdfl"]
+script = ExtResource("2_2rer0")
+key = "item"
+title = "YOU PICKED SOMETHING UP"
+body = "Your items are the round buttons on the right, or Z, X, C, S and D.
+The number is how many you have.
+Timed ones show a bar at the top while they last."
+
+[sub_resource type="Resource" id="Resource_sbomm"]
+script = ExtResource("2_2rer0")
+key = "bob"
+title = "THAT IS BOB"
+body = "He only sees as far as the ring around him.
+White means he's guessing, purple means he's lost you, red means he has you.
+Once you're out of the ring, he guesses where you went
+from the way you were heading. So change direction."
+
+[sub_resource type="Resource" id="Resource_b4y76"]
+script = ExtResource("2_2rer0")
+key = "windup"
+title = "HE IS ABOUT TO CHARGE"
+body = "An orange ring and shaking mean he's about to dash straight at you.
+Step to the side. He's slow for a second afterwards, so hit him or get going."
+
+[sub_resource type="Resource" id="Resource_wlr0x"]
+script = ExtResource("2_2rer0")
+key = "lost"
+title = "HE LOST YOU"
+body = "He'll search the way you were last running.
+Go somewhere else."
+
+[sub_resource type="Resource" id="Resource_k5k1g"]
+script = ExtResource("2_2rer0")
+key = "zone"
+title = "NEW AREA"
+body = "Each area has a rule, written under its name.
+It holds while the area's shrine is standing.
+Beat the shrine's warden and the rule is gone."
+
+[sub_resource type="Resource" id="Resource_qo06l"]
+script = ExtResource("2_2rer0")
+key = "shrine"
+title = "A SHRINE"
+body = "W wakes its warden, and you're locked in with it until one of you is dead.
+There's a chest if you win.
+Bob will hear the fight end, and he'll come looking."
+
+[sub_resource type="Resource" id="Resource_iyshh"]
+script = ExtResource("2_2rer0")
+key = "arena"
+title = "THE WARDEN"
+body = "Its health is the bar at the top.
+E swings your sword, and F shoots if you have arrows.
+Stun, freeze, cloak or decoy will hold it still and harmless for a while."
+
+[sub_resource type="Resource" id="Resource_cjspt"]
+script = ExtResource("2_2rer0")
+key = "exit"
+title = "THE GATE"
+body = "It needs five lit pillars. Check the count at the top."
+
+[sub_resource type="Resource" id="Resource_qrsd5"]
+script = ExtResource("2_2rer0")
+key = "npc"
+title = "SOMEONE IS HERE"
+body = "Walk up to them and press W."
+
+[sub_resource type="Resource" id="Resource_8xnhs"]
+script = ExtResource("2_2rer0")
+key = "sign"
+title = "A SIGN"
+body = "Someone left this. Press W to read it.
+Others came through here before you, and some of what they wrote is useful."
+
+[sub_resource type="Resource" id="Resource_ij8mw"]
+script = ExtResource("2_2rer0")
+key = "house"
+title = "AN EMPTY HOUSE"
+body = "This was part of Wick, before the wood grew over it.
+Press W at the door to go in. Someone left a page on the table."
+
+[sub_resource type="Resource" id="Resource_soj3v"]
+script = ExtResource("2_2rer0")
+key = "hunt"
+title = "YOU ARE BOB"
+body = "A torchbearer is walking to the gate, and you can't see them.
+Press T to hear which stone they passed last and which way they went.
+Catch them before they get out."
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_po8pw"]
+content_margin_left = 28.0
+content_margin_top = 28.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+bg_color = Color(0.47, 0.31, 0.19, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+border_color = Color(0.2, 0.12, 0.07, 1)
+
+[node name="Tutor" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_hrn8k")
+tips = Array[ExtResource("2_2rer0")]([SubResource("Resource_0d0v2"), SubResource("Resource_k58e6"), SubResource("Resource_4daaf"), SubResource("Resource_hmdfl"), SubResource("Resource_sbomm"), SubResource("Resource_b4y76"), SubResource("Resource_wlr0x"), SubResource("Resource_k5k1g"), SubResource("Resource_qo06l"), SubResource("Resource_iyshh"), SubResource("Resource_cjspt"), SubResource("Resource_qrsd5"), SubResource("Resource_8xnhs"), SubResource("Resource_ij8mw"), SubResource("Resource_soj3v")])
+
+[node name="Box" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+theme_override_styles/panel = SubResource("StyleBoxFlat_po8pw")
+
+[node name="Column" type="VBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Box/Column"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_8gnsh")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+text = "GET OUT OF THE WOOD"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="Box/Column"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bfysf")
+theme_override_font_sizes/font_size = 31
+text = "Bob is in here with you.
+The gate is the gold ring, and it opens once five pillars are lit.
+Arrow keys move, Shift runs and E swings your sword.
+W lights pillars, reads signs and talks to people.
+T shows what the stones heard about Bob, and N opens your map."
+horizontal_alignment = 1
+
+[node name="Go" type="Label" parent="Box/Column"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bfysf")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+text = "Tap, or press Enter"
+horizontal_alignment = 1

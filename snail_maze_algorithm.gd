@@ -14,6 +14,15 @@ const SURPRISE = 0.9
 const HEDGE_BELOW = 0.4
 var overdue_at := INF
 @export var data_path: NodePath
+@export_group("Words")
+@export var habit_note := ""
+@export var lost_line := ""
+@export var lit_line := ""
+@export var extra_lit_line := ""
+@export var put_out_note := ""
+@export var hunt_line := ""
+@export var lost_trail_note := ""
+@export_group("")
 @onready var data = get_node(data_path) as Node
 var lastNodeVisited: Node =  null
 var nextNodePredicted= null
@@ -25,14 +34,14 @@ const Cave = preload("res://cave_map.gd")
 var brain = Brain.new()
 var memory_path = "user://bob_memory.json"
 var overlay = preload("res://bob_debug_overlay.gd").new()
-var hud = preload("res://bob_hud.gd").new()
+var hud = preload("res://bob_hud.tscn").instantiate()
 var minimap = preload("res://bob_minimap.gd").new()
-var field = preload("res://bob_field.gd").new()
-var ring = preload("res://bob_ring.gd").new()
-var zones = preload("res://bob_zones.gd").new()
+var field = preload("res://bob_field.tscn").instantiate()
+var ring = preload("res://bob_ring.tscn").instantiate()
+var zones = preload("res://bob_zones.tscn").instantiate()
 var ghost = preload("res://bob_ghost.gd").new()
-var tutor = preload("res://bob_tutor.gd").new()
-var story = preload("res://bob_story.gd").new()
+var tutor = preload("res://bob_tutor.tscn").instantiate()
+var story = preload("res://bob_story.tscn").instantiate()
 const TORCH_GROWTH = 0.06
 const PILLAR_HEAL = 25
 const ESCAPE_MEMORY = 30.0
@@ -241,7 +250,7 @@ func direct(delta: float) -> void:
 		met = true
 		var habit = brain.strongest(1)
 		if not habit.is_empty():
-			field.note = "BOB   YOU ALWAYS GO FROM %s TO %s" % [hud.pretty(habit[0][0]), hud.pretty(habit[0][1])]
+			field.note = habit_note % [hud.pretty(habit[0][0]), hud.pretty(habit[0][1])]
 			field.note_until = Time.get_ticks_msec() / 1000.0 + 4.0
 	var near = enemy.global_position.distance_to(player.global_position) < NEAR
 	menace = clamp(menace + delta * (MENACE_CHASE if enemy.player_chase else (MENACE_NEAR if near else -MENACE_FADE)), 0.0, 1.0)
@@ -607,7 +616,7 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 		if heading.dot(seen_at.direction_to(brain.pos[n])) > heading.dot(seen_at.direction_to(brain.pos[best])):
 			best = n
 	enemy.path.append(brain.pos[best])
-	field.say("HE LOST YOU   HE IS GUESSING YOU WENT " + hud.bearing(heading).split(" ")[1], 3.0)
+	field.say(lost_line % hud.bearing(heading).split(" ")[1], 3.0)
 	tutor.tip("lost")
 
 func on_pillar_lit(_pillar) -> void:
@@ -615,7 +624,7 @@ func on_pillar_lit(_pillar) -> void:
 	player.sprint = 100
 	global.global_light += TORCH_GROWTH
 	var lit = global.intersection_list.filter(func(p): return p.lit).size()
-	field.say("PILLAR %d OF %d   HEALTH AND BREATH BACK   TORCH A BIT BIGGER" % [lit, hud.exit_needs] if lit <= hud.exit_needs else "ANOTHER ONE LIT   HE WILL HEAR THIS ONE TOO", 3.0)
+	field.say(lit_line % [lit, hud.exit_needs] if lit <= hud.exit_needs else extra_lit_line, 3.0)
 	tutor.tip("lit")
 
 func decoy() -> bool:
@@ -646,7 +655,7 @@ func on_bob_hurt() -> void:
 		return
 	lit.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
 	lit[0].snuff()
-	field.note = "HE PUT OUT A PILLAR"
+	field.note = put_out_note
 	field.note_until = Time.get_ticks_msec() / 1000.0 + 2.0
 
 func start_hunt() -> void:
@@ -676,7 +685,7 @@ func start_hunt() -> void:
 	field.bob = ghost.prey
 	hud.bob = ghost.prey
 	hud.hunting = true
-	field.say("YOU ARE BOB   T TO LISTEN TO THE STONES   GET THEM BEFORE THE GATE", 8.0)
+	field.say(hunt_line, 8.0)
 	tutor.enabled = true
 	tutor.tip("hunt")
 
@@ -733,7 +742,7 @@ func plan():
 	if not is_instance_valid(enemy) or resting > 0.0 or enemy.search_on():
 		return
 	if trust < HEDGE_BELOW and enemy.stance == "stalk":
-		field.note = "BOB LOST YOUR TRAIL"
+		field.note = lost_trail_note
 		field.note_until = Time.get_ticks_msec() / 1000.0 + 3.0
 		player.sprint = 100
 	enemy.set_stance("lurk" if trust < HEDGE_BELOW else "stalk")

@@ -1,0 +1,27 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bob_field.gd" id="1_yc63i"]
+
+[node name="Field" type="Node2D"]
+script = ExtResource("1_yc63i")
+says = {
+"ARROWS": "F SHOOTS ONE",
+"BOOST": "YOU RUN FASTER",
+"CLOAK": "HE CANNOT SEE YOU",
+"DECOY": "A FAR OFF STONE LIES ABOUT YOU",
+"FREEZE": "STOPS BOB ANYWHERE",
+"STUN": "STOPS BOB IF HE IS CLOSE"
+}
+boss_says = {
+"CLOAK": "THE WARDEN HAS LOST YOU",
+"DECOY": "THE WARDEN TURNS TO THE NOISE",
+"FREEZE": "THE WARDEN IS FROZEN",
+"STUN": "THE WARDEN IS STUNNED"
+}
+found_line = "FOUND %s   %s%s"
+lasts_line = "   %d S"
+too_far = "TOO FAR TO STUN"
+stunned = "BOB STUNNED"
+frozen = "BOB FROZEN"
+no_stone = "NO STONE CLOSE ENOUGH TO USE"
+boosted = "SPEED BOOST"

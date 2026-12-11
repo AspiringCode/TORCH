@@ -18,7 +18,7 @@ config/icon="res://Art/icon.svg"
 
 [autoload]
 
-global="*res://Scripts/global.gd"
+global="*res://Scripts/global.tscn"
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 ButtonFeel="*res://button_feel.gd"
 

@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bob_ring.gd" id="1_j6mm3"]
+
+[node name="Ring" type="Node2D"]
+script = ExtResource("1_j6mm3")
+colors = {
+"chase": Color(1, 0.2, 0.2, 0.8),
+"frozen": Color(0, 1, 1, 0.9),
+"lunge": Color(1, 0, 0, 1),
+"lurk": Color(0.7, 0.5, 1, 0.6),
+"recover": Color(0.5, 0.6, 1, 0.8),
+"rest": Color(0.6, 0.8, 0.6, 0.3),
+"stalk": Color(1, 1, 1, 0.35),
+"windup": Color(1, 0.6, 0, 1)
+}

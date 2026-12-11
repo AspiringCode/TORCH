@@ -1,19 +1,27 @@
 extends Node2D
+# Places story props, ruined houses, signs, and handles dialogue/shop state.
 
 const NPCS = {"knight": "res://Scenes/knight.tscn", "gnome": "res://Scenes/gnome.tscn",
 	"thief": "res://Scenes/theif.tscn", "centaur": "res://Scenes/centaur.tscn", "princess": "res://Scenes/pwincess.tscn"}
 const TALK = "res://dialogue/wood/%s.dialogue"
 const Card = preload("res://sign_card.gd")
-const PRICES = {"STUN": 3, "ARROWS": 2, "FREEZE": 5}
 const NEAR := 30.0
 const HOUSES = ["res://Art/generated/shack_a.png", "res://Art/generated/shack_b.png"]
 const SIGN = "res://Art/generated/sign_post.png"
 const PAGES := 7
 const HOUSE_COUNT := 3
 const SIGN_COUNT := 6
-const SIGNS = ["Wick, this way.", "Mara, come home. B.", "Don't light more than you need.", "Day 4. Still looking. B.",
-	"The stones can hear you.", "Holt and Aldo went in here.", "Whatever you do, don't let it go out.", "When he shakes, get out of the way.",
-	"Turned back here. T.", "He follows where you've been, not you.", "Pip. If found, bring to the Pells."]
+@export_multiline var signs_say: Array[String] = []
+@export var prices := {}
+@export_group("Words")
+@export var talk_prompt := ""
+@export var sign_prompt := ""
+@export var house_prompt := ""
+@export var paper_prompt := ""
+@export var outside_prompt := ""
+@export var bought_line := ""
+@export var snuffed_line := ""
+@export var gate_line := ""
 
 var algo: Node
 var player: Node2D
@@ -72,6 +80,7 @@ func beside(p: Vector2, gap: float) -> Vector2:
 				best_d = d
 	return best
 
+# Populate the maze with ruined houses and readable signs
 func furnish(tiles: TileMap, avoid: Array) -> void:
 	var path := {}
 	for c in tiles.get_used_cells_by_id(0, 13):
@@ -103,7 +112,7 @@ func furnish(tiles: TileMap, avoid: Array) -> void:
 		add_child(shack)
 	var order: Array = cells.filter(func(c): return not path.has(c + Vector2i.LEFT) or not path.has(c + Vector2i.RIGHT))
 	order.sort_custom(func(a, b): return at.call(a).distance_to(player.global_position) < at.call(b).distance_to(player.global_position))
-	var first: int = (global.story * 2) % SIGNS.size()
+	var first: int = (global.story * 2) % signs_say.size()
 	for i in SIGN_COUNT:
 		for c in order.slice(order.size() * (i + 1) / (SIGN_COUNT + 1)):
 			var p: Vector2 = at.call(c)
@@ -117,7 +126,7 @@ func furnish(tiles: TileMap, avoid: Array) -> void:
 			post.z_index = 2
 			add_child(post)
 			taken.append(p)
-			signs.append([p, SIGNS[(first + i) % SIGNS.size()]])
+			signs.append([p, signs_say[(first + i) % signs_say.size()]])
 			break
 
 func _process(_delta: float) -> void:
@@ -127,21 +136,21 @@ func _process(_delta: float) -> void:
 	for who in people:
 		if people[who].global_position.distance_to(here) < NEAR:
 			algo.tutor.tip("npc")
-			_hint("W   TALK")
+			_hint(talk_prompt)
 			if Input.is_action_just_pressed("interact"):
 				talk(who)
 			return
 	for s in signs:
 		if s[0].distance_to(here) < NEAR:
 			algo.tutor.tip("sign")
-			_hint("W   READ THE SIGN")
+			_hint(sign_prompt)
 			if Input.is_action_just_pressed("interact"):
 				Card.open(self, s[1])
 			return
 	for h in houses:
 		if h[0].distance_to(here) < NEAR:
 			algo.tutor.tip("house")
-			_hint("W   GO INSIDE")
+			_hint(house_prompt)
 			if Input.is_action_just_pressed("interact"):
 				shack.enter(h[1], h[0])
 			return
@@ -155,6 +164,7 @@ func read_house(page: int) -> void:
 	global.save_progress()
 	talk("houses", "page_%d" % page)
 
+# Open a Dialogue Manager balloon for the given dialogue file and title
 func talk(file: String, title := "start", states := []) -> void:
 	if global.testing:
 		return
@@ -165,9 +175,7 @@ func talk(file: String, title := "start", states := []) -> void:
 	was_paused = get_tree().paused
 	get_tree().paused = true
 	DialogueManager.process_mode = Node.PROCESS_MODE_ALWAYS
-	var balloon = DialogueManager.show_example_dialogue_balloon(res, title, [self] + states)
-	balloon.process_mode = Node.PROCESS_MODE_ALWAYS
-	Card.dress(balloon)
+	DialogueManager.show_dialogue_balloon_scene("res://ui/balloon.tscn", res, title, [self] + states)
 	DialogueManager.dialogue_ended.connect(_ended, CONNECT_ONE_SHOT)
 
 func _ended(_res) -> void:
@@ -188,14 +196,14 @@ func coins() -> int:
 	return global.player_coins
 
 func buy(kind: String) -> void:
-	if global.player_coins < PRICES[kind]:
+	if global.player_coins < prices[kind]:
 		said = "not enough"
 		return
-	global.player_coins -= PRICES[kind]
+	global.player_coins -= prices[kind]
 	global.save_progress()
 	algo.field.held[kind] += algo.field.QUIVER if kind == "ARROWS" else 1
 	said = "bought " + kind
-	algo.field.say("BOUGHT " + kind)
+	algo.field.say(bought_line % kind)
 
 func snuff_all() -> void:
 	for p in global.intersection_list:
@@ -207,7 +215,7 @@ func snuff_all() -> void:
 		algo.enemy.give_up()
 		algo.enemy.path = []
 	said = "snuffed"
-	algo.field.say("ALL YOUR PILLARS ARE OUT   HE HAS LOST YOUR TRAIL", 4.0)
+	algo.field.say(snuffed_line, 4.0)
 
 func pay(n: int) -> bool:
 	if global.player_coins < n:
@@ -221,7 +229,7 @@ func point_the_way() -> void:
 		said = "no"
 		return
 	said = "pointed"
-	algo.field.say("THE GATE IS  " + algo.hud.bearing(algo.field.exit - player.global_position) + "  FROM HERE", 6.0)
+	algo.field.say(gate_line % algo.hud.bearing(algo.field.exit - player.global_position), 6.0)
 
 func lit() -> int:
 	return global.intersection_list.filter(func(p): return p.lit).size()

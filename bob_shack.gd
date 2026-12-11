@@ -1,4 +1,5 @@
 extends Node2D
+# Handles entering ruined house interiors and reading lore pages.
 
 const ROOM = "res://Scenes/npc1.tscn"
 const AWAY = Vector2(0, -4000)
@@ -27,6 +28,7 @@ func _ready() -> void:
 	paper.position = AWAY + TABLE
 	add_child(paper)
 
+# Transition the player inside the selected shack and display its page
 func enter(at_page: int, door: Vector2) -> void:
 	page = at_page
 	back = door
@@ -66,10 +68,10 @@ func _process(_delta: float) -> void:
 		return
 	var here: Vector2 = story.player.global_position
 	if here.distance_to(AWAY + TABLE) < NEAR:
-		story._hint("W   READ THE PAPER")
+		story._hint(story.paper_prompt)
 		if Input.is_action_just_pressed("interact"):
 			story.read_house(page)
 	elif here.distance_to(AWAY + DOOR) < NEAR or here.y > AWAY.y + DOOR.y + 24:
-		story._hint("W   GO OUTSIDE")
+		story._hint(story.outside_prompt)
 		if Input.is_action_just_pressed("interact"):
 			leave()

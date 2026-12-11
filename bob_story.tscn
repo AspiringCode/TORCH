@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bob_story.gd" id="1_xfinc"]
+
+[node name="Story" type="Node2D"]
+script = ExtResource("1_xfinc")
+signs_say = Array[String](["Wick, this way.", "Mara, come home. B.", "Don't light more than you need.", "Day 4. Still looking. B.", "The stones can hear you.", "Holt and Aldo went in here.", "Whatever you do, don't let it go out.", "When he shakes, get out of the way.", "Turned back here. T.", "He follows where you've been, not you.", "Pip. If found, bring to the Pells."])
+prices = {
+"ARROWS": 2,
+"FREEZE": 5,
+"STUN": 3
+}
+talk_prompt = "W   TALK"
+sign_prompt = "W   READ THE SIGN"
+house_prompt = "W   GO INSIDE"
+paper_prompt = "W   READ THE PAPER"
+outside_prompt = "W   GO OUTSIDE"
+bought_line = "BOUGHT %s"
+snuffed_line = "ALL YOUR PILLARS ARE OUT   HE HAS LOST YOUR TRAIL"
+gate_line = "THE GATE IS  %s  FROM HERE"

@@ -2,6 +2,14 @@ extends Node2D
 
 const SIZE = 420.0
 const PAD = 12.0
+@export var font: Font
+@export var font_size := 16
+@export_group("Words")
+@export var heading := ""
+@export var unheard_line := ""
+@export var heard_line := ""
+@export var expected_line := ""
+@export var key_line := ""
 var drawn := false
 
 func _ready() -> void:
@@ -15,7 +23,7 @@ func _draw() -> void:
 	var zoom: float = (SIZE - 2 * PAD) / max(box.size.x, box.size.y)
 	var corner := Vector2(get_viewport_rect().size.x - SIZE, 2 * PAD)
 	var to_map := func(p: Vector2) -> Vector2: return corner + (p - box.position) * zoom
-	var font := ThemeDB.fallback_font
+	var face: Font = font if font else ThemeDB.fallback_font
 	drawn = true
 	draw_rect(Rect2(corner - Vector2(PAD, PAD), Vector2(SIZE, SIZE + 96)), Color(0, 0, 0, 0.85))
 	if c.paths:
@@ -26,17 +34,17 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array(c.heard.map(to_map)), Color.YELLOW, 2.0)
 	for i in c.heard.size():
 		draw_circle(to_map.call(c.heard[i]), 4.0, Color.YELLOW)
-		draw_string(font, to_map.call(c.heard[i]) + Vector2(6, -4), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.YELLOW)
+		draw_string(face, to_map.call(c.heard[i]) + Vector2(6, -4), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.YELLOW)
 	draw_circle(to_map.call(c.bob), 5.0, Color.RED)
 	draw_circle(to_map.call(c.player), 4.0, Color.GREEN)
 	var y := corner.y + SIZE - PAD + 8
-	var lines := ["HOW BOB FOUND YOU"]
+	var lines := [heading]
 	if c.names.is_empty():
-		lines.append("He never heard you. He found you by sight.")
+		lines.append(unheard_line)
 	else:
-		lines.append("Yellow: he heard you at " + " > ".join(PackedStringArray(c.names)))
-		lines.append("Cyan: so he expected " + " > ".join(PackedStringArray(c.expected)))
-	lines.append("Red: Bob.  Green: you.")
+		lines.append(heard_line % " > ".join(PackedStringArray(c.names)))
+		lines.append(expected_line % " > ".join(PackedStringArray(c.expected)))
+	lines.append(key_line)
 	for text in lines:
-		draw_string(font, Vector2(corner.x, y), text, HORIZONTAL_ALIGNMENT_LEFT, SIZE - 2 * PAD, 16)
+		draw_string(face, Vector2(corner.x, y), text, HORIZONTAL_ALIGNMENT_LEFT, SIZE - 2 * PAD, font_size)
 		y += 22

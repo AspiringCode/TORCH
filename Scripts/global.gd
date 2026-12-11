@@ -46,11 +46,17 @@ var tips_seen = {}
 var story = 0
 var square_seen = 0
 var freed = false
+var slain = false
 var pages_read = {}
-const ENDINGS = {"escaped": "You made it out and the gate shut behind you.  Bob is still in there going round the same paths.  Mara is still waiting by the gate.",
-	"slain": "Bob is dead and the paths are quiet.  Mara would not come out.  She stayed to bury her brother beside his friends.",
-	"led": "You held out your torch and he took it like he had forgotten how.  A boy stood there holding the light.  Holt and Aldo climbed out from under the shrines  and Mara walked home to Wick with her brother.",
-	"caught": "Got them.  You dragged them to the edge of the wood  same as always.  You never could put out a torch."}
+@export_group("End of run")
+@export_multiline var ending_escaped := ""
+@export_multiline var ending_slain := ""
+@export_multiline var ending_led := ""
+@export_multiline var ending_caught := ""
+@export_multiline var caught_line := ""
+@export var daily_line := ""
+@export var tally_line := ""
+@export var hunt_lost_line := ""
 
 # Returns YYYY-MM-DD key used to seed the daily cave run
 func daily_key() -> String:
@@ -68,22 +74,26 @@ func _ready() -> void:
 			pages_read = saved.get("pages", {})
 			square_seen = int(saved.get("square", 0))
 			freed = bool(saved.get("freed", false))
+			slain = bool(saved.get("slain", false))
 
 func save_progress() -> void:
 	if not testing:
-		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best, "tips": tips_seen, "story": story, "pages": pages_read, "square": square_seen, "freed": freed}))
+		FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify({"coins": player_coins, "visits": campfire_visits, "daily": daily_best, "tips": tips_seen, "story": story, "pages": pages_read, "square": square_seen, "freed": freed, "slain": slain}))
 
 func bank(lit: int, won: bool) -> void:
 	var earned := lit + (5 if won else 0)
 	if won and mode == "run":
 		story += 1
 		freed = freed or ending == "led"
+		slain = slain or ending == "slain"
 	player_coins += earned
-	var line: String = ENDINGS.get(ending, "You got out.") if won else "He caught you.  He dragged you to the edge of the wood and left you there  torch still lit."
+	var line: String = caught_line
+	if won:
+		line = get("ending_" + ending) if ending in ["escaped", "slain", "led", "caught"] else ending_escaped
 	if won and map == 3:
 		var secs := int(Time.get_ticks_msec() / 1000.0 - run_started)
 		if secs < int(daily_best.get(daily_key(), 1 << 30)):
 			daily_best[daily_key()] = secs
-		line += "  Daily cave in %d s." % secs
-	last_run = line + "  %d pillars lit,  %d coins earned." % [lit, earned]
+		line += daily_line % secs
+	last_run = line + tally_line % [lit, earned]
 	save_progress()

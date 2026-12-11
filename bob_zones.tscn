@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bob_zones.gd" id="1_opmsc"]
+
+[node name="Zones" type="Node2D"]
+script = ExtResource("1_opmsc")
+names = Array[String](["THE LISTENING WOOD", "THE DROWNED FEN", "THE HOLLOW KEEP"])
+rules = Array[String](["", "MUD SLOWS YOU DOWN   NOT HIM", "RUN HERE AND HE HEARS IT"])
+broken = Array[String](["", "THE FEN DRAINS", "THE KEEP GOES QUIET"])
+boss_names = Array[String](["", "THE FEN WARDEN   STONE GOLEM", "THE KEEP WARDEN   SKELETON KNIGHT"])
+can_be_hurt = "   BOB CAN BE HURT NOW"
+loud_line = "THAT WAS LOUD   BOB IS ON HIS WAY"
+chest_line = "IN THE CHEST   5 ARROWS   A %s   3 COINS   YOU PATCH YOURSELF UP"
+touch_prompt = "W   TOUCH THE STONE"
+heard_run = "HE HEARD YOU RUN"
+warden_down = "IT IS DOWN   GO OPEN THE CHEST"
+chest_prompt = "W   OPEN THE CHEST"

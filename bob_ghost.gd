@@ -85,5 +85,5 @@ func end_hunt(how: String) -> void:
 		global.bank(0, true)
 		get_tree().change_scene_to_file("res://win_game!!.tscn")
 	else:
-		global.last_run = "It got away.  Now you know Bob has to guess too."
+		global.last_run = global.hunt_lost_line
 		get_tree().change_scene_to_file("res://Scenes/game_over.tscn")

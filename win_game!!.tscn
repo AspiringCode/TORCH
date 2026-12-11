@@ -1,14 +1,21 @@
-[gd_scene load_steps=7 format=3 uid="uid://1tk2r85gfhj8"]
+[gd_scene load_steps=8 format=3 uid="uid://1tk2r85gfhj8"]
 
 [ext_resource type="Script" path="res://win_game!!.gd" id="1_qadi3"]
-[ext_resource type="Texture2D" uid="uid://b1goad0k7seix" path="res://Small Pixel Style/Tutorial/background tuto.png" id="1_sj0k0"]
-[ext_resource type="Texture2D" uid="uid://bfbcj26gwq5yf" path="res://Menu Stuff/Play button.png" id="2_axpo4"]
-[ext_resource type="FontFile" uid="uid://c85h1bmj4vos3" path="res://Small Pixel Style/Tutorial/superstarorig_memesbruh03.ttf" id="3_pgsoh"]
-[ext_resource type="Texture2D" uid="uid://dos8nj68g4efw" path="res://Art/characters/Playerlight.png" id="5_y058m"]
-[ext_resource type="Texture2D" uid="uid://psbytbs2k211" path="res://Art/Game Icons/torch.png" id="6_y4i8r"]
+[ext_resource type="Texture2D" path="res://Art/generated/end_escaped.png" id="2_8rcsh"]
+[ext_resource type="Texture2D" path="res://Menu Stuff/Play button.png" id="2_axpo4"]
+[ext_resource type="FontFile" path="res://Small Pixel Style/Tutorial/superstarorig_memesbruh03.ttf" id="3_pgsoh"]
+[ext_resource type="Texture2D" path="res://Art/characters/Playerlight.png" id="5_y058m"]
+[ext_resource type="Texture2D" path="res://Art/Game Icons/torch.png" id="6_y4i8r"]
+[ext_resource type="FontFile" path="res://Small Pixel Style/Tutorial/ARCADECLASSIC.TTF" id="7_dwck6"]
 
 [node name="WinGame!!" type="CanvasLayer"]
 script = ExtResource("1_qadi3")
+titles = {
+"caught": "GOT THEM",
+"escaped": "YOU GOT OUT",
+"led": "YOU BROUGHT HIM HOME",
+"slain": "BOB IS GONE"
+}
 
 [node name="TextureRect" type="TextureRect" parent="."]
 anchors_preset = 15
@@ -16,7 +23,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("1_sj0k0")
+texture = ExtResource("2_8rcsh")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="play_again" type="Button" parent="TextureRect"]
 layout_mode = 1
@@ -51,12 +60,13 @@ offset_top = -0.045002
 offset_right = -340.892
 offset_bottom = -55.03
 scale = Vector2(2.53, 2.53)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_pgsoh")
 theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "BACK TO WICK"
 
 [node name="Label2" type="Label" parent="TextureRect"]
+visible = false
 z_index = 3
 layout_mode = 1
 anchors_preset = 8
@@ -71,12 +81,13 @@ offset_bottom = -337.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(2.53, 2.53)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_pgsoh")
 theme_override_font_sizes/font_size = 100
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "YOU Beat"
 
 [node name="TextureRect" type="TextureRect" parent="TextureRect"]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -105,6 +116,7 @@ offset_bottom = -0.0200195
 texture = ExtResource("6_y4i8r")
 
 [node name="Label3" type="Label" parent="TextureRect"]
+visible = false
 z_index = 3
 layout_mode = 1
 anchors_preset = 8
@@ -119,9 +131,30 @@ offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(2.53, 2.53)
-theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_pgsoh")
 theme_override_font_sizes/font_size = 200
+theme_override_colors/font_color = Color(1, 0, 0, 1)
 text = "T  RCH"
+
+[node name="Title" type="Label" parent="."]
+offset_left = 80.0
+offset_top = 740.0
+offset_right = 1100.0
+offset_bottom = 850.0
+theme_override_fonts/font = ExtResource("7_dwck6")
+theme_override_font_sizes/font_size = 96
+theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
+text = "YOU GOT OUT"
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="."]
+offset_left = 80.0
+offset_top = 860.0
+offset_right = 1100.0
+offset_bottom = 1060.0
+theme_override_font_sizes/font_size = 34
+text = "You made it out and the gate shut behind you.  5 pillars lit,  10 coins earned."
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [connection signal="pressed" from="TextureRect/play_again" to="." method="_on_play_again_pressed"]

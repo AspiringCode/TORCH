@@ -351,10 +351,10 @@ scale = Vector2(0.390625, 0.390625)
 texture_normal = ExtResource("item_cloak")
 
 [connection signal="pressed" from="Control/quit" to="." method="_on_quit_pressed"]
-[connection signal="pressed" from="Control/sprintControl/sprint" to="." method="_on_sprint_pressed"]
-[connection signal="released" from="Control/sprintControl/sprint" to="." method="_on_sprint_released"]
 [connection signal="pressed" from="Control/interactControl/interact" to="." method="_on_interact_pressed"]
 [connection signal="released" from="Control/interactControl/interact" to="." method="_on_interact_released"]
+[connection signal="pressed" from="Control/sprintControl/sprint" to="." method="_on_sprint_pressed"]
+[connection signal="released" from="Control/sprintControl/sprint" to="." method="_on_sprint_released"]
 [connection signal="pressed" from="Control/menu_toggle_on" to="." method="_on_menu_toggle_on_pressed"]
 [connection signal="pressed" from="Control/menu/relocate" to="." method="_on_relocate_pressed"]
 [connection signal="value_changed" from="Control/menu/sound" to="." method="_on_sound_value_changed"]

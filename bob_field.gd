@@ -4,17 +4,24 @@ const KINDS = ["STUN", "BOOST", "FREEZE", "DECOY", "CLOAK", "ARROWS"]
 const SCATTER = {"STUN": 4, "BOOST": 4, "FREEZE": 2, "DECOY": 2, "CLOAK": 2, "ARROWS": 4}
 const ICON = "res://Art/generated/icon_%s.png"
 const LASTS = {"STUN": 4.0, "BOOST": 4.0, "FREEZE": 10.0, "DECOY": 0.0, "CLOAK": 5.0, "ARROWS": 0.0}
-const SAYS = {"STUN": "STOPS BOB IF HE IS CLOSE", "BOOST": "YOU RUN FASTER", "FREEZE": "STOPS BOB ANYWHERE",
-	"DECOY": "A FAR OFF STONE LIES ABOUT YOU", "CLOAK": "HE CANNOT SEE YOU", "ARROWS": "F SHOOTS ONE"}
 const PICKUP := 14.0
 const STUN_RANGE := 220.0
-const BOSS_SAYS = {"STUN": "THE WARDEN IS STUNNED", "FREEZE": "THE WARDEN IS FROZEN", "CLOAK": "THE WARDEN HAS LOST YOU", "DECOY": "THE WARDEN TURNS TO THE NOISE"}
 const HOLD := 4.0
 const QUIVER := 5
 const ARROW_SPEED := 360.0
 const ARROW_RANGE := 420.0
 const ARROW_DAMAGE := 15
 const ARROW_REACH := 12.0
+@export_group("Words")
+@export var says := {}
+@export var boss_says := {}
+@export var found_line := ""
+@export var lasts_line := ""
+@export var too_far := ""
+@export var stunned := ""
+@export var frozen := ""
+@export var no_stone := ""
+@export var boosted := ""
 
 var bob: Node2D
 var player: Node2D
@@ -66,13 +73,13 @@ func use(kind: String) -> void:
 		return
 	var t := now()
 	var w = warden()
-	if w and kind in BOSS_SAYS:
+	if w and kind in boss_says:
 		if kind == "STUN" and w.global_position.distance_to(player.global_position) > STUN_RANGE:
-			say("TOO FAR TO STUN")
+			say(too_far)
 			return
 		var secs: float = LASTS[kind] if kind in ["STUN", "FREEZE"] else HOLD
 		w.set_meta("still_until", max(float(w.get_meta("still_until", 0.0)), t + secs))
-		say(BOSS_SAYS[kind])
+		say(boss_says[kind])
 		active[kind] = [t, t + secs]
 		held[kind] -= 1
 		return
@@ -80,25 +87,25 @@ func use(kind: String) -> void:
 		return
 	if kind == "STUN":
 		if bob.global_position.distance_to(player.global_position) > STUN_RANGE:
-			say("TOO FAR TO STUN")
+			say(too_far)
 			return
 		bob.frozen_until = max(bob.frozen_until, t + LASTS.STUN)
-		say("BOB STUNNED")
+		say(stunned)
 	elif kind == "FREEZE":
 		bob.frozen_until = max(bob.frozen_until, t + LASTS.FREEZE)
-		say("BOB FROZEN")
+		say(frozen)
 	elif kind == "DECOY":
 		if not decoy.call():
-			say("NO STONE CLOSE ENOUGH TO USE")
+			say(no_stone)
 			return
-		say(SAYS.DECOY)
+		say(says.DECOY)
 	elif kind == "CLOAK":
 		bob.blind_until = t + LASTS.CLOAK
 		bob.give_up()
-		say(SAYS.CLOAK)
+		say(says.CLOAK)
 	else:
 		player.boost_until = t + LASTS.BOOST
-		say("SPEED BOOST")
+		say(boosted)
 	if LASTS[kind] > 0.0:
 		active[kind] = [t, t + LASTS[kind]]
 	held[kind] -= 1
@@ -108,6 +115,7 @@ func warden():
 		return zones.fight.warden
 	return null
 
+# Fire an aimed arrow toward the nearest target or facing direction
 func shoot() -> void:
 	var dir: Vector2 = {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP}.get(player.current_dir, Vector2.DOWN)
 	if player.move_vector.length() > 0.2:
@@ -162,6 +170,7 @@ func _physics_process(delta: float) -> void:
 			if not hit.is_empty():
 				strike(hit.collider)
 
+# Resolve arrow or melee hit against Bob or a shrine warden
 func strike(body: Object) -> void:
 	if body.has_method("struck"):
 		body.struck(ARROW_DAMAGE)
@@ -180,7 +189,7 @@ func _process(delta: float) -> void:
 		if pickups[i][0].distance_to(player.global_position) < PICKUP:
 			var kind: String = pickups[i][1]
 			held[kind] += QUIVER if kind == "ARROWS" else 1
-			say("FOUND %s   %s%s" % [kind, SAYS[kind], ("   %d S" % LASTS[kind]) if LASTS[kind] > 0.0 else ""], 3.5)
+			say(found_line % [kind, says.get(kind, ""), (lasts_line % LASTS[kind]) if LASTS[kind] > 0.0 else ""], 3.5)
 			pickups.remove_at(i)
 			if found.is_valid():
 				found.call()

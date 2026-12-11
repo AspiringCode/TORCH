@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/global.gd" id="1_54ftl"]
+
+[node name="global" type="Node"]
+script = ExtResource("1_54ftl")
+ending_escaped = "You made it out with your torch and a bag of doubloons, and the gate shut behind you.  Bob is still in there going round the same paths.  Mara is still waiting by the gate."
+ending_slain = "Bob is dead and the paths are quiet.  Mara would not come out.  She stayed to bury her brother beside his friends."
+ending_led = "You held out your torch and he took it like he had forgotten how.  A boy stood there holding the light.  Holt and Aldo climbed out from under the shrines  and Mara walked home to Wick with her brother."
+ending_caught = "Got them.  For a while they will be somebody out of your story.  Then they will wake at the edge of the wood  same as always.  You never could put out a torch."
+caught_line = "He caught you.  For a while you were somebody out of a story.  Then you woke at the edge of the wood  yourself again  torch still lit."
+daily_line = "  Daily cave in %d s."
+tally_line = "  %d pillars lit,  %d coins earned."
+hunt_lost_line = "It got away.  Now you know Bob has to guess too."

@@ -1,11 +1,8 @@
 extends Node2D
+# Manages maze zones (The Fen, The Keep), shrines, and warden arena fights.
 
-const NAMES = ["THE LISTENING WOOD", "THE DROWNED FEN", "THE HOLLOW KEEP"]
-const RULES = ["", "MUD SLOWS YOU DOWN   NOT HIM", "RUN HERE AND HE HEARS IT"]
-const BROKEN = ["", "THE FEN DRAINS", "THE KEEP GOES QUIET"]
 const TALK = ["", "fen", "keep"]
 const WARDENS = ["", "res://Scenes/golem.tscn", "res://Scenes/skeleton.tscn"]
-const BOSS_NAMES = ["", "THE FEN WARDEN   STONE GOLEM", "THE KEEP WARDEN   SKELETON KNIGHT"]
 const BOSS_HEALTH = [0, 180, 150]
 const BOSS_PACE = [0, 90.0, 55.0]
 const SHRINE_TOLL := 50
@@ -18,31 +15,19 @@ const STATUE = preload("res://Art/objects/Goddess Statue.png")
 const CHEST = preload("res://Art/objects/chest_01.png")
 const PROPS = [[], ["res://Art/objects/rock_in_water_01.png", "res://Art/objects/rock_in_water_03.png", "res://Art/objects/rock_in_water_05.png"],
 	["res://Art/objects/Pillar.png", "res://Art/objects/Broken Power Pillar.png"]]
-const MIST = """
-shader_type canvas_item;
-uniform vec4 tint : source_color;
-uniform float mode;
-uniform vec2 size;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-void fragment() {
-	vec2 p = UV * size / 90.0;
-	float n;
-	if (mode < 1.5) {
-		n = noise(p + vec2(TIME * 0.12, TIME * 0.03)) * 0.6 + noise(p * 2.3 - vec2(TIME * 0.2, 0.0)) * 0.4;
-		n = smoothstep(0.35, 0.85, n);
-	} else {
-		n = 0.35 + 0.25 * noise(p * 0.7 + vec2(0.0, TIME * 0.05));
-		vec2 cell = floor(p * 6.0);
-		float mote = step(0.985, hash(cell + floor(TIME * 0.5)));
-		n += mote * 0.8;
-	}
-	COLOR = vec4(tint.rgb, tint.a * n);
-}
-"""
+const MIST = preload("res://ui/shaders/zone_mist.gdshader")
+@export var names: Array[String] = []
+@export var rules: Array[String] = []
+@export var broken: Array[String] = []
+@export var boss_names: Array[String] = []
+@export_group("Words")
+@export var can_be_hurt := ""
+@export var loud_line := ""
+@export var chest_line := ""
+@export var touch_prompt := ""
+@export var heard_run := ""
+@export var warden_down := ""
+@export var chest_prompt := ""
 const TINT = [Color(0, 0, 0, 0), Color(0.3, 0.75, 0.8, 0.35), Color(0.55, 0.45, 0.75, 0.3)]
 
 var player: Node2D
@@ -62,6 +47,7 @@ var shake_left := 0.0
 var gate_drop := 0.0
 var limits := []
 
+# Place shrines and assign zone bands across the generated map
 func setup(spots: Array, checkpoints: Array) -> void:
 	var lo := INF
 	var hi := -INF
@@ -85,8 +71,7 @@ func setup(spots: Array, checkpoints: Array) -> void:
 		mist.size = Vector2(third, bottom - top + 600.0)
 		mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mist.material = ShaderMaterial.new()
-		mist.material.shader = Shader.new()
-		mist.material.shader.code = MIST
+		mist.material.shader = MIST
 		mist.material.set_shader_parameter("tint", TINT[z])
 		mist.material.set_shader_parameter("mode", float(z))
 		mist.material.set_shader_parameter("size", mist.size)
@@ -140,6 +125,7 @@ func hint(text: String, seconds := 0.2) -> void:
 	global.hint = text
 	global.hint_until = Time.get_ticks_msec() / 1000.0 + seconds
 
+# Mark a shrine broken and update Bob's vulnerability state
 func break_shrine(s: Dictionary) -> void:
 	s.broken = true
 	s.statue.modulate = Color(0.35, 0.35, 0.35)
@@ -151,7 +137,7 @@ func break_shrine(s: Dictionary) -> void:
 		bob.health = min(bob.health, bob.max_health)
 		if bob.shrines_left == 0:
 			bob.chase_time = bob.DEN_CHASE_TIME
-	algo.field.say(BROKEN[s.zone] + ("   BOB CAN BE HURT NOW" if is_instance_valid(bob) and bob.shrines_left == 0 else ""), 4.0)
+	algo.field.say(broken[s.zone] + (can_be_hurt if is_instance_valid(bob) and bob.shrines_left == 0 else ""), 4.0)
 	for mist in get_children():
 		if mist is ColorRect and mist.get_meta("zone") == s.zone:
 			mist.visible = false
@@ -203,6 +189,7 @@ func wall_tile(tiles: TileMap) -> Array:
 			best = key
 	return best
 
+# Lock the player into the shrine arena and spawn its warden
 func start_fight(s: Dictionary) -> void:
 	if not s.has("center"):
 		build_arena(s, shrines.find(s))
@@ -226,13 +213,14 @@ func start_fight(s: Dictionary) -> void:
 	algo.get_parent().add_child(w)
 	s.warden = w
 	algo.hud.boss = w
-	algo.hud.boss_name = BOSS_NAMES[s.zone]
+	algo.hud.boss_name = boss_names[s.zone]
 	algo.hud.boss_max = float(BOSS_HEALTH[s.zone])
 	gate_drop = 0.0
 	create_tween().tween_property(self, "gate_drop", 1.0, 0.35)
 	shake(0.7)
 	algo.tutor.tip("arena")
 
+# Tear down the shrine arena after the warden is defeated
 func end_fight(s: Dictionary) -> void:
 	var cam: Camera2D = player.get_node("Camera2D")
 	cam.limit_left = limits[0]
@@ -248,7 +236,7 @@ func end_fight(s: Dictionary) -> void:
 		algo.resting = 0.0
 		bob.set_stance("stalk")
 		bob.path = algo.brain.waypoints(algo.brain.find_path(algo.brain.nearest(bob.global_position), algo.brain.nearest(s.at))) + [s.at]
-	algo.field.say("THAT WAS LOUD   BOB IS ON HIS WAY", 5.0)
+	algo.field.say(loud_line, 5.0)
 	shake(0.4)
 
 func open_chest(s: Dictionary) -> void:
@@ -261,7 +249,7 @@ func open_chest(s: Dictionary) -> void:
 	algo.field.held[kind] += 1
 	global.player_coins += 3
 	player.health = global.player_health_inc
-	algo.field.say("IN THE CHEST   5 ARROWS   A %s   3 COINS   YOU PATCH YOURSELF UP" % kind, 5.0)
+	algo.field.say(chest_line % kind, 5.0)
 	create_tween().tween_property(self, "gate_drop", 0.0, 0.6)
 
 func _process(delta: float) -> void:
@@ -281,15 +269,15 @@ func _process(delta: float) -> void:
 	var zone := zone_at(player.global_position)
 	if zone != was_in:
 		was_in = zone
-		algo.hud.announce(NAMES[zone])
-		hint(RULES[zone] if rule(zone) else "", 4.0)
+		algo.hud.announce(names[zone])
+		hint(rules[zone] if rule(zone) else "", 4.0)
 		if zone > 0:
 			algo.tutor.tip("zone")
 	player.slow = FEN_SLOW if zone == 1 and rule(1) else 1.0
 	for s in shrines:
 		if s.state == "standing" and player.global_position.distance_to(s.at) < REACH:
 			algo.tutor.tip("shrine")
-			hint("W   TOUCH THE STONE")
+			hint(touch_prompt)
 			if Input.is_action_just_pressed("interact"):
 				algo.story.talk("shrine", TALK[s.zone], [self])
 	var running: bool = zone == 2 and rule(2) and Input.is_action_pressed("sprint") and player.move_vector != Vector2.ZERO
@@ -297,7 +285,7 @@ func _process(delta: float) -> void:
 	if noise > NOISE_EVERY:
 		noise = 0.0
 		algo.overheard()
-		hint("HE HEARD YOU RUN", 2.0)
+		hint(heard_run, 2.0)
 	queue_redraw()
 
 func _fight() -> void:
@@ -329,9 +317,9 @@ func _fight() -> void:
 			chest.z_index = 2
 			add_child(chest)
 			s.chest = chest
-			algo.field.say("IT IS DOWN   GO OPEN THE CHEST", 4.0)
+			algo.field.say(warden_down, 4.0)
 	elif s.state == "won" and player.global_position.distance_to(s.center) < REACH:
-		hint("W   OPEN THE CHEST")
+		hint(chest_prompt)
 		if Input.is_action_just_pressed("interact"):
 			open_chest(s)
 	elif s.state == "looted" and player.global_position.distance_to(s.gate) < REACH:
