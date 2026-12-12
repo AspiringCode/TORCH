@@ -39,7 +39,12 @@ func setup(dead_ends: Array, exit, world: TileMap = null) -> void:
 	tiles = world
 	chapter = min(global.story, 4)
 	var ends := dead_ends.duplicate()
-	ends.sort_custom(func(a, b): return a.distance_to(player.global_position) < b.distance_to(player.global_position))
+	var brain = algo.brain
+	var start: String = brain.nearest(player.global_position)
+	var walk := {}
+	for p in ends:
+		walk[p] = brain.path_length(brain.find_path(start, brain.nearest(p)))
+	ends.sort_custom(func(a, b): return walk[a] < walk[b])
 	if exit != null:
 		ends = ends.filter(func(p): return p.distance_to(exit) > 60.0)
 	var spots := {}
@@ -75,7 +80,11 @@ func beside(p: Vector2, gap: float) -> Vector2:
 				continue
 			var q := tiles.to_global(tiles.map_to_local(c))
 			var d := q.distance_to(p)
-			if d >= gap and d < best_d and pillars.all(func(o): return o.distance_to(q) >= 36.0):
+			if d < gap:
+				continue
+			if tiles.get_surrounding_cells(c).any(func(n): return tiles.get_cell_source_id(0, n) != 13):
+				d += 1000.0
+			if d < best_d and pillars.all(func(o): return o.distance_to(q) >= 36.0):
 				best = q
 				best_d = d
 	return best

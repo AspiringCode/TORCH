@@ -1072,7 +1072,7 @@ y_sort_enabled = true
 position = Vector2(1299, 943)
 
 [node name="enemy" parent="." instance=ExtResource("41_x57kh")]
-position = Vector2(-688, -36)
+position = Vector2(460, 1603)
 
 [node name="Landmark12" parent="." groups=["Landmark"] instance=ExtResource("42_hlmeh")]
 z_index = 2
