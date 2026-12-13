@@ -230,6 +230,7 @@ func in_snail_captive_zone():
 	if resting <= 0.0 and not enemy.search_on():
 		enemy.path = []
 
+# makes bob back off after too much pressure
 func direct(delta: float) -> void:
 	if not is_instance_valid(enemy) or brain.pos.is_empty():
 		return
@@ -480,6 +481,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		global.mode = "bob" if event.keycode == KEY_4 else "run"
 		get_tree().reload_current_scene()
 
+# swaps the maze for a random cave
 func build_cave() -> Dictionary:
 	var tiles := get_node("../TileMap") as TileMap
 	memory_path = ""
@@ -563,6 +565,7 @@ func build_cave() -> Dictionary:
 
 const MAX_DETOUR = 3.0
 
+# finds the real walking path between checkpoints
 func build_corridors() -> void:
 	var tiles := get_node_or_null("../TileMap") as TileMap
 	if tiles == null:
@@ -604,6 +607,7 @@ func build_corridors() -> void:
 					traced += 1
 	print("INFO: corridors traced for ", traced, " of ", edges, " edges from ", cells.size(), " path tiles")
 
+# bob guesses the checkpoint you ran towards
 func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 	sighting = seen_at
 	sight_heading = heading
@@ -619,6 +623,7 @@ func on_lost_player(seen_at: Vector2, heading: Vector2) -> void:
 	field.say(lost_line % hud.bearing(heading).split(" ")[1], 3.0)
 	tutor.tip("lost")
 
+# reward for lighting a pillar
 func on_pillar_lit(_pillar) -> void:
 	player.health = min(player.health + PILLAR_HEAL, global.player_health_inc)
 	player.sprint = 100
@@ -627,6 +632,7 @@ func on_pillar_lit(_pillar) -> void:
 	field.say(lit_line % [lit, hud.exit_needs] if lit <= hud.exit_needs else extra_lit_line, 3.0)
 	tutor.tip("lit")
 
+# sends bob a fake checkpoint
 func decoy() -> bool:
 	var picks = by_name.values().filter(func(n):
 		var gap = n.global_position.distance_to(player.global_position)
@@ -638,6 +644,7 @@ func decoy() -> bool:
 	fake = false
 	return true
 
+# noise gives away your nearest checkpoint
 func overheard() -> void:
 	var node = by_name[brain.nearest(player.global_position)]
 	if node == lastNodeVisited:
@@ -649,6 +656,7 @@ func overheard() -> void:
 	onNodeVisited(node)
 	fake = false
 
+# hurting bob puts out your closest pillar
 func on_bob_hurt() -> void:
 	var lit = global.intersection_list.filter(func(p): return p.lit)
 	if lit.is_empty():
@@ -658,6 +666,7 @@ func on_bob_hurt() -> void:
 	field.note = put_out_note
 	field.note_until = Time.get_ticks_msec() / 1000.0 + 2.0
 
+# play as bob
 func start_hunt() -> void:
 	if ghost.ghost.is_empty():
 		ghost.ghost = invent_run(player.global_position)
@@ -691,6 +700,7 @@ func start_hunt() -> void:
 
 const PREY_SPEED = 80.0
 
+# makes up a runner if there is no saved run
 func invent_run(start: Vector2) -> Array:
 	var names = brain.pos.keys()
 	var stops = [brain.nearest(start), names.pick_random(), names.pick_random(), brain.nearest(field.exit if field.exit != null else start)]
@@ -707,6 +717,7 @@ func invent_run(start: Vector2) -> Array:
 			run.append([at.x, at.y])
 	return run
 
+# runs every time a checkpoint reports you
 func onNodeVisited(node):
 	var redundant = false
 	if not fake:
@@ -738,6 +749,7 @@ func onNodeVisited(node):
 		plan()
 		emit_signal("accuracy", lastNodeVisited, nextNodePredicted)
 
+# predict and pick a route to send bob
 func plan():
 	if not is_instance_valid(enemy) or resting > 0.0 or enemy.search_on():
 		return
@@ -772,6 +784,7 @@ func plan():
 	print(from, "->", chain, " Bob via ", route, " (hedging)" if trust < HEDGE_BELOW else "")
 	
 
+# scores each neighbour and takes the highest
 func decidePath(node):
 	var index = 0
 	var predictedNode = null
@@ -794,6 +807,7 @@ func decidePath(node):
 		return nodeList[best][0]
 	return "Incorrect Node Given"
 	
+# boost for the way you ran (fades over 30 sec)
 func escapeWeightage(nodeList: Array, origin: Node) -> Array:
 	var age = Time.get_ticks_msec() / 1000.0 - sight_at
 	if sight_at < 0.0 or age > ESCAPE_MEMORY or sight_heading == Vector2.ZERO:
@@ -805,6 +819,7 @@ func escapeWeightage(nodeList: Array, origin: Node) -> Array:
 	nodeList[best][1] += 0.4 * (1.0 - age / ESCAPE_MEMORY)
 	return normalizeProbabilities(nodeList)
 
+# thompson sampling: one draw per option
 func posteriorWeightage(nodeList: Array, origin: Node) -> Array:
 	for i in range(len(nodeList)):
 		nodeList[i][1] = brain.sample(String(origin.name), String(nodeList[i][0].name), came_from)
@@ -830,6 +845,7 @@ func amountOfTimesVisistedWeightage(nodeList: Array):
 	return normalizeProbabilities(nodeList)
 
 
+# boost for the closest checkpoint
 func playerDistancerWeightage(nodeList: Array, data = false) -> Array:
 	var index = 0
 	for i in range(nodeList.size()):
@@ -846,6 +862,7 @@ const NOISE_GROWTH = 25.0
 const MAX_DRIFT = 4.0
 const OVERDUE = 1.5
 
+# last known spot + speed * time with noise
 func predictedPlayerPos() -> Vector2:
 	var seen = sight_at > last_news
 	var stale = Time.get_ticks_msec() / 1000.0 - (sight_at if seen else last_news)
@@ -853,6 +870,7 @@ func predictedPlayerPos() -> Vector2:
 	var drift = (sight_heading * est_speed if seen else est_velocity) * (min(stale, MAX_DRIFT) + LOOKAHEAD)
 	return (sighting if seen else lastNodeVisited.global_position) + drift + Vector2(randfn(0.0, sigma), randfn(0.0, sigma))
 
+# boost for the checkpoint in your direction
 func playerVectorWeightage(nodeList: Array) -> Array:
 	var bob = enemy.global_position
 	believed = predictedPlayerPos()

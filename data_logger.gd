@@ -84,7 +84,6 @@ func featureCompilation(lastNode, nodeVisited, nodeListVals, halt):
 		sliding_features.append(featureList)
 
 
-
 func _ready() -> void:
 	snailAlgo.connect("accuracy", Callable(self, "calculateAccuracy"))
 	snailAlgo.connect("prediction", Callable(self, "featureCompilation"))
