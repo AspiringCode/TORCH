@@ -1,10 +1,12 @@
 extends Area2D
+## A torch pillar where if you choose to turn it on the second you leave its radius it radios in 
+## your location to Bob. 
 
 signal intersectionVisited
 signal whichIntersection(node)
 signal lit_up(pillar)
 
-@export var prompt := "W   LIGHT IT   HEALS YOU   BUT IT TALKS TO BOB"
+@export var prompt := "INTERACT TO LIGHT IT, IT HEALS YOU AND TELLS BOB WHERE YOU ARE"
 var lit := false
 var inside := false
 
@@ -25,6 +27,7 @@ func light() -> void:
 	$PointLight2D.visible = true
 	$Fire.visible = true
 
+## If Bob puts it out the light
 func snuff() -> void:
 	lit = false
 	$PointLight2D.visible = false
