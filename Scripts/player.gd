@@ -1,6 +1,6 @@
 extends CharacterBody2D
-@export var joystick_left : VirtualJoystick
-@export var joystick_right : VirtualJoystick
+@export var joystick_left : TouchJoystick
+@export var joystick_right : TouchJoystick
 var move_vector := Vector2.ZERO
 # Variables for tracking the attack range status and cooldown for various enemy types.
 var enemy_inattack_range = false  # Indicates if any generic enemy is within attack range.

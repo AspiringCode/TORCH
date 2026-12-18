@@ -89,7 +89,8 @@ func _ready() -> void:
 	snailAlgo.connect("prediction", Callable(self, "featureCompilation"))
 	file_accessor = FileAccess.open(OUTFILE, FileAccess.WRITE)
 	var exists = FileAccess.file_exists(OUTFILE2)
-	gru_access = FileAccess.open(OUTFILE2, FileAccess.READ_WRITE)
+	# READ_WRITE fails (null) when the file does not exist yet, i.e. on a fresh install
+	gru_access = FileAccess.open(OUTFILE2, FileAccess.READ_WRITE if exists else FileAccess.WRITE)
 	if exists:
 		# move the write-head to EOF so we append new lines
 		gru_access.seek_end() 
